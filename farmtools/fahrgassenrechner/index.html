@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#173f2a">
+  <meta name="description" content="Fahrgassenrhythmus, Spuren und zu schließende Säschare schnell und nachvollziehbar berechnen.">
+  <meta property="og:type" content="website">
+<meta property="og:title" content="Farmtools – Präzise Rechner für den Acker">
+<meta property="og:description" content="Fahrgassen und Abdrehproben schnell, nachvollziehbar und kostenlos berechnen.">
+<meta property="og:image" content="https://farmtools-fahrgassenrechner.openai176656.chatgpt.site/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://farmtools-fahrgassenrechner.openai176656.chatgpt.site/og.png">
+  <title>Fahrgassenrechner – Rhythmus und Spuren berechnen | Farmtools</title>
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+    {"@type":"Question","name":"Was ist ein Fahrgassenrhythmus?","acceptedAnswer":{"@type":"Answer","text":"Der Fahrgassenrhythmus gibt an, nach wie vielen Überfahrten der Sämaschine eine Fahrgasse angelegt wird."}},
+    {"@type":"Question","name":"Wie berechnet man Fahrgassen?","acceptedAnswer":{"@type":"Answer","text":"Die Arbeitsbreite von Spritze oder Düngerstreuer wird durch die Arbeitsbreite der Sämaschine geteilt."}},
+    {"@type":"Question","name":"Welche Reihen muss ich schließen?","acceptedAnswer":{"@type":"Answer","text":"Zu schließen sind die Saatreihen, die geometrisch innerhalb der späteren Reifenspuren liegen. Der Rechner berücksichtigt Spurweite und Reifenbreite."}},
+    {"@type":"Question","name":"Was bedeutet Fahrgassenrhythmus 8?","acceptedAnswer":{"@type":"Answer","text":"Ein Rhythmus von 8 bedeutet, dass sich die Fahrgasse nach jeweils acht Sämaschinenbreiten wiederholt."}},
+    {"@type":"Question","name":"Kann ich mit 3 m Sämaschine und 24 m Spritze arbeiten?","acceptedAnswer":{"@type":"Answer","text":"Ja. 24 geteilt durch 3 ergibt den ganzzahligen Fahrgassenrhythmus 8."}},
+    {"@type":"Question","name":"Wie starte ich am Feldrand?","acceptedAnswer":{"@type":"Answer","text":"Bei einem geraden Rhythmus ist häufig ein Start mit halber Sämaschinenbreite nötig. Maßgeblich bleiben Maschinenkonfiguration und Betriebsanleitung."}},
+    {"@type":"Question","name":"Funktioniert der Rechner offline?","acceptedAnswer":{"@type":"Answer","text":"Ja. Nach dem ersten Laden kann die installierte Web-App offline verwendet werden; die lokale index.html funktioniert ebenfalls direkt."}}
+  ]}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#rechner">Zum Rechner</a>
+  <header class="site-header">
+    <a class="brand" href="../index.html" aria-label="Farmtools Startseite">
+      <span class="brand-mark" aria-hidden="true">F</span>
+      <span>
+<b>Farmtools</b>
+<small>Werkzeuge für den Acker</small>
+</span>
+    </a>
+    <nav class="tool-nav" aria-label="Werkzeuge">
+      <a class="active" href="./index.html">Fahrgassen</a>
+      <a href="../abdrehrechner/index.html">Abdrehen</a>
+      <a href="../guellerechner/index.html">Gülle & GPS</a>
+      <a href="../spritzenrechner/index.html">Spritze</a>
+      <a href="../hektarzaehler/index.html">GPS-Hektar</a>
+      <a href="../saatgutrechner/index.html">Saatgut</a>
+      <a href="../duengerstreuer/index.html">Streuer</a>
+      <a href="../tools/index.html">Compliance</a>
+    </nav>
+    <div class="header-actions">
+      <span class="tool-count">Werkzeug 01</span>
+      <button id="themeToggle" class="icon-button" type="button" aria-label="Darstellung wechseln" title="Darstellung wechseln">◐</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="eyebrow">
+<span>
+</span> Kostenlos · lokal · ohne Anmeldung</div>
+      <h1>Fahrgassen<span>rechner</span>
+</h1>
+      <p>Berechne Fahrgassenrhythmus, Spuren und Überfahrten.</p>
+      <a class="hero-link" href="#rechner">Jetzt berechnen <span>↓</span>
+</a>
+    </section>
+
+    <div class="app-shell" id="rechner">
+      <section class="input-panel" aria-labelledby="eingaben-title">
+        <div class="section-heading">
+          <div>
+<span class="step">01</span>
+<h2 id="eingaben-title">Maschinen</h2>
+</div>
+          <span class="live-badge">
+<i>
+</i> live berechnet</span>
+        </div>
+
+        <div id="validation" class="validation" role="alert" hidden>
+</div>
+
+        <div class="field-card primary-field">
+          <label for="seedWidth">Sämaschinenbreite</label>
+          <div class="number-wrap">
+<input id="seedWidth" inputmode="decimal" value="3,00" autocomplete="off">
+<span>m</span>
+</div>
+          <div class="presets" data-target="seedWidth">
+            <button type="button" data-value="2.5">2,5</button>
+<button type="button" data-value="3" class="active">3</button>
+<button type="button" data-value="4">4</button>
+<button type="button" data-value="4.5">4,5</button>
+<button type="button" data-value="6">6</button>
+<button type="button" data-other>Andere</button>
+          </div>
+        </div>
+
+        <div class="field-card primary-field">
+          <label for="sprayerWidth">Arbeitsbreite Spritze / Düngerstreuer</label>
+          <div class="number-wrap">
+<input id="sprayerWidth" inputmode="decimal" value="24,00" autocomplete="off">
+<span>m</span>
+</div>
+          <div class="presets compact" data-target="sprayerWidth">
+            <button type="button" data-value="12">12</button>
+<button type="button" data-value="15">15</button>
+<button type="button" data-value="18">18</button>
+<button type="button" data-value="21">21</button>
+<button type="button" data-value="24" class="active">24</button>
+<button type="button" data-value="27">27</button>
+<button type="button" data-value="30">30</button>
+<button type="button" data-value="36">36</button>
+<button type="button" data-other>Andere</button>
+          </div>
+        </div>
+
+        <div class="field-grid">
+          <div class="field-card">
+<label for="rowCount">Säschare / Reihen</label>
+<div class="number-wrap small">
+<input id="rowCount" inputmode="numeric" value="24">
+<span>Stk.</span>
+</div>
+</div>
+          <div class="field-card">
+<label for="trackWidth">Spurweite Traktor</label>
+<div class="number-wrap small">
+<input id="trackWidth" inputmode="decimal" value="2,00">
+<span>m</span>
+</div>
+</div>
+          <div class="field-card">
+<label for="tyreWidth">Reifenbreite</label>
+<div class="number-wrap small">
+<input id="tyreWidth" inputmode="decimal" value="0,52">
+<span>m</span>
+</div>
+</div>
+          <div class="field-card">
+<label for="tramTracks">Fahrgassen-Spuren</label>
+<div class="number-wrap small">
+<input id="tramTracks" inputmode="numeric" value="2">
+<span>Stk.</span>
+</div>
+</div>
+        </div>
+
+        <fieldset class="start-field">
+          <legend>Feldrand-Start</legend>
+          <div class="segment-control">
+            <label>
+<input type="radio" name="start" value="auto" checked>
+<span>Empfohlen</span>
+</label>
+            <label>
+<input type="radio" name="start" value="full">
+<span>Volle Breite</span>
+</label>
+            <label>
+<input type="radio" name="start" value="half">
+<span>Halbe Breite</span>
+</label>
+          </div>
+        </fieldset>
+      </section>
+
+      <section class="result-panel" aria-labelledby="ergebnis-title" aria-live="polite">
+        <div class="section-heading result-heading">
+<div>
+<span class="step">02</span>
+<h2 id="ergebnis-title">Ergebnis</h2>
+</div>
+</div>
+        <div id="resultEmpty" class="result-empty" hidden>Bitte Eingaben prüfen.</div>
+        <div id="resultContent">
+          <div class="status-card success" id="statusCard">
+            <div class="status-icon" id="statusIcon">✓</div>
+            <div>
+<b id="statusTitle">Perfekte Kombination</b>
+<span id="statusText">Die Arbeitsbreiten gehen exakt auf.</span>
+</div>
+          </div>
+
+          <div class="rhythm-card">
+            <span>Fahrgassenrhythmus</span>
+            <strong id="rhythmValue">8</strong>
+            <p id="rhythmText">Fahrgasse alle 8 Überfahrten</p>
+          </div>
+
+          <div class="start-advice">
+            <span class="mini-label">SO BEGINNST DU</span>
+            <p id="startAdvice">Beginne am Feldrand mit einer halben Sämaschinenbreite.</p>
+            <div class="first-track">
+<span>Erste Fahrgasse</span>
+<b id="firstTramline">Fahrt 4</b>
+</div>
+          </div>
+
+          <div class="close-rows">
+            <div class="subheading">
+<div>
+<span class="mini-label">SÄSCHARE</span>
+<h3>Diese Reihen schließen</h3>
+</div>
+<span id="rowSpacing">12,5 cm Abstand</span>
+</div>
+            <div class="row-results">
+<div>
+<span>Linke Hälfte</span>
+<b id="leftRows">2–7</b>
+</div>
+<div>
+<span>Rechte Hälfte</span>
+<b id="rightRows">18–23</b>
+</div>
+</div>
+            <p id="conservativeNote" class="note">Randberührungen wurden sicherheitshalber mit markiert.</p>
+          </div>
+
+          <div class="machine-block">
+            <div class="subheading">
+<div>
+<span class="mini-label">ANSICHT</span>
+<h3>Sämaschine von hinten</h3>
+</div>
+<span>scrollbar</span>
+</div>
+            <div class="machine-scroll" tabindex="0" aria-label="Grafische Sämaschinenansicht">
+<div id="machineView" class="machine-view">
+</div>
+</div>
+          </div>
+
+          <div class="cycle-block">
+            <div class="subheading">
+<div>
+<span class="mini-label">ZYKLUS</span>
+<h3>Fahrgassenplan</h3>
+</div>
+<b id="cycleLabel">Rhythmus 8</b>
+</div>
+            <div id="cyclePlan" class="cycle-plan">
+</div>
+          </div>
+
+          <details class="calculation">
+<summary>Berechnung anzeigen <span>＋</span>
+</summary>
+<div id="calculationDetails">
+</div>
+</details>
+          <button id="startDrive" class="primary-action" type="button">
+<span>Fahrt starten</span>
+<small>Fahrgassenzähler öffnen</small>
+<b>→</b>
+</button>
+
+          <div class="secondary-actions">
+            <button id="saveConfig" type="button">＋ Kombination speichern</button>
+            <button id="shareConfig" type="button">↗ Teilen</button>
+          </div>
+          <p id="actionMessage" class="action-message" aria-live="polite">
+</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="saved-section" aria-labelledby="saved-title">
+      <div class="section-heading">
+<div>
+<span class="step">03</span>
+<h2 id="saved-title">Meine Kombinationen</h2>
+</div>
+<span>nur auf diesem Gerät</span>
+</div>
+      <div id="savedList" class="saved-list">
+<p class="empty-saved">Noch keine Kombination gespeichert.</p>
+</div>
+    </section>
+
+    <section class="knowledge" aria-labelledby="wissen-title">
+      <div class="knowledge-intro">
+<span class="eyebrow">
+<i>
+</i> Wissen</span>
+<h2 id="wissen-title">Fahrgassen sauber planen</h2>
+<p>Eine passende Kombination spart Überlappungen und hält die späteren Überfahrten in einer Spur.</p>
+</div>
+      <div class="article-grid">
+        <article>
+<span>01</span>
+<h3>Fahrgassen berechnen</h3>
+<p>Die Fahrgasse entsteht bei der Aussaat, indem einzelne Säschare geschlossen bleiben. Sie dient später Spritze und Düngerstreuer als feste Spur.</p>
+</article>
+        <article>
+<span>02</span>
+<h3>Wie berechnet man den Rhythmus?</h3>
+<p>Arbeitsbreite der Spritze ÷ Breite der Sämaschine. Nur ein ganzzahliges Verhältnis ergibt einen einfachen, gleichmäßigen Standardrhythmus.</p>
+</article>
+        <article>
+<span>03</span>
+<h3>Beispiel: 3 m und 24 m</h3>
+<p>24 m ÷ 3 m = 8. Die Spritzenbreite umfasst genau acht Sämaschinenbreiten. Bei geradem Rhythmus wird typischerweise mit halber Breite gestartet.</p>
+</article>
+        <article>
+<span>04</span>
+<h3>Was, wenn es nicht aufgeht?</h3>
+<p>Halbe Starts oder ein Wechselrhythmus können manchen Kombinationen helfen. Ist keine einfache sichere Lösung möglich, weist der Rechner klar darauf hin.</p>
+</article>
+      </div>
+      <div class="faq">
+        <h2>Häufige Fragen</h2>
+        <details>
+<summary>Was ist ein Fahrgassenrhythmus?<span>＋</span>
+</summary>
+<p>Er beschreibt, nach wie vielen Sämaschinenbreiten sich die Fahrgasse wiederholt.</p>
+</details>
+        <details>
+<summary>Welche Reihen muss ich schließen?<span>＋</span>
+</summary>
+<p>Die Reihen innerhalb der beiden späteren Reifenspuren. Der Rechner bildet dazu Spurweite und Reifenbreite geometrisch auf die Reihenpositionen ab.</p>
+</details>
+        <details>
+<summary>Was bedeutet Fahrgassenrhythmus 8?<span>＋</span>
+</summary>
+<p>Acht Sämaschinenüberfahrten ergeben zusammen eine Arbeitsbreite der Spritze oder des Streuers.</p>
+</details>
+        <details>
+<summary>Wie starte ich am Feldrand?<span>＋</span>
+</summary>
+<p>Bei geradem Rhythmus häufig mit halber Sämaschinenbreite, bei ungeradem meist mit voller. Prüfe den Vorschlag stets an deiner Maschine.</p>
+</details>
+        <details>
+<summary>Funktioniert der Rechner offline?<span>＋</span>
+</summary>
+<p>Ja. Die Datei funktioniert direkt, und die Web-App legt nach dem ersten Online-Aufruf einen Offline-Cache an.</p>
+</details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-brand">
+<b>Farmtools</b>
+<p>Präzise Werkzeuge für praktische Landwirtschaft. Weitere Rechner folgen.</p>
+</div>
+    <div>
+<b>Werkzeuge</b>
+<a href="../abdrehrechner/index.html">Abdrehrechner</a>
+<a href="../guellerechner/index.html">Gülle & GPS</a>
+<a href="../spritzenrechner/index.html">Spritzenrechner</a>
+<a href="../hektarzaehler/index.html">GPS-Hektarzähler</a>
+<a href="../saatgutrechner/index.html">Saatgut-Rechner</a>
+<a href="../duengerstreuer/index.html">Düngerstreuer</a>
+<a href="../tools/index.html">Compliance-Tools</a>
+</div>
+    <div>
+<b>Rechtliches</b>
+<a href="../impressum/index.html">Impressum</a>
+<a href="../datenschutz/index.html">Datenschutz</a>
+</div>
+    <div>
+<b>Kontakt</b>
+<a href="mailto:farmers@dittes.info">farmers@dittes.info</a>
+<span>Berlin, Deutschland</span>
+</div>
+    <p class="disclaimer">Dieses Tool ist eine Rechenhilfe. Prüfe die berechneten Fahrgassen vor der Aussaat anhand deiner Maschinenkonfiguration und Betriebsanleitung.</p>
+  </footer>
+
+  <div id="driveMode" class="drive-mode" hidden role="dialog" aria-modal="true" aria-labelledby="driveCounter">
+    <div class="drive-top">
+<span>Farmtools · Fahrmodus</span>
+<button id="exitDrive" type="button">Beenden ×</button>
+</div>
+    <div class="drive-main">
+      <p id="driveCounter" class="drive-counter">Fahrt 1 / 8</p>
+      <div id="driveState" class="drive-state normal">
+<span id="driveStateIcon">●</span>
+<h2 id="driveStateTitle">Normal säen</h2>
+<p id="driveStateText">Nächste Fahrgasse in 3 Fahrten</p>
+</div>
+      <div id="driveRows" class="drive-rows" hidden>
+<span>Reihen schließen</span>
+<b id="driveRowsValue">2–7 · 18–23</b>
+</div>
+      <button id="nextDrive" class="next-drive" type="button">
+<span>Nächste Fahrt</span>
+<b>＋</b>
+</button>
+      <div class="drive-actions">
+<button id="prevDrive" type="button">−1</button>
+<button id="undoDrive" type="button">↶ Rückgängig</button>
+</div>
+      <div class="drive-options">
+        <label>
+<input id="speechToggle" type="checkbox"> <span>Sprachansage</span>
+</label>
+        <label>
+<input id="autoCount" type="checkbox"> <span>Wendemanöver erkennen <i>Beta</i>
+</span>
+</label>
+      </div>
+      <p id="gpsStatus" class="gps-status">
+</p>
+    </div>
+    <div id="turnPrompt" class="turn-prompt" hidden>
+<b>Wendemanöver erkannt</b>
+<p>Nächste Fahrt übernehmen?</p>
+<div>
+<button id="rejectTurn" type="button">Nein</button>
+<button id="acceptTurn" type="button">Ja</button>
+</div>
+</div>
+  </div>
+
+  <script src="../farmtools-ui.js"></script>
+  <script src="../app.js" defer>
+</script>
+</body>
+</html>

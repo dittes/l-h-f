@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import '../guellerechner/logic.js';
+const M=globalThis.SlurryMath,near=(a,b,e=1e-8)=>assert.ok(Math.abs(a-b)<e,`${a} != ${b}`);
+test('Gülle-Rechner dimensional cases',()=>{near(M.flowFromTankTime(18,6),3);near(M.targetSpeed(3,25,12),6);near(M.tankCoverage(18,25),.72);near(M.tankDistance(.72,12),600);near(M.fieldRequirement(8.4,25),210);near(M.tankLoads(210,18),11.6666666667,1e-8);near(M.fieldCapacity(6,12),7.2);near(M.applicationRate(3,6,12),25);near(M.applicationRate(3,7,12),21.4285714286,1e-8);near(M.parseNumber('25,5'),25.5)});

@@ -1,0 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import '../duengerstreuer/logic.js';
+const M=globalThis.SpreaderMath;
+const near=(actual,expected,precision=1e-6)=>assert.ok(Math.abs(actual-expected)<precision,`${actual} ≠ ${expected}`);
+test('spreader core formulas',()=>{near(M.calculateMassFlow(200,24,12),96);near(M.calculateApplicationRate(96,24,12),200);near(M.calculateRequiredSpeed(96,24,200),12);near(M.calculateTimedTestWeight(96,30),48);near(M.calculateDistanceTestWeight(200,24,100),48)});
+test('calibration and reach calculations',()=>{near(M.calculateDeviation(44.5,48),-7.2916667);near(M.calculateCorrectionFactor(48,44.5),1.0786517);near(M.calculateCoverageHa(800,200),4);near(M.calculateRemainingDistance(4,24),1666.6667,.01);near(M.calculateRemainingTime(1666.6667,12),8.3333,.01)});
+test('field, bags and operational checks',()=>{near(M.calculateFieldRequirement(18.4,200),3680);assert.equal(M.calculateBagRequirement(3680,1000),4);near(M.calculateReserve(3680,3),3790.4);near(M.calculateFieldCapacity(24,12),28.8);near(M.calculateMassFlow(200,24,12)*60,5760);near(M.calculateSegmentedUsage(8,[{startAreaHa:0,rateKgHa:200},{startAreaHa:5,rateKgHa:160}]),1480);near(M.calculateActualRate(3800-92,18.31),202.512,.01);assert.equal(M.parseNumber('200,5'),200.5)});
+test('spreader GPS rejects noise and pauses',()=>{assert.equal(M.haversineDistance({lat:52,lon:13},{lat:52,lon:13}),0);assert.equal(M.validateGpsPoint({lat:52,lon:13,timestamp:0,accuracy:4},{lat:52,lon:13.0001,timestamp:10000,accuracy:4}).accepted,true);assert.equal(M.validateGpsPoint({lat:52,lon:13,timestamp:0,accuracy:4},{lat:53,lon:14,timestamp:1000,accuracy:4}).reason,'jump');assert.equal(M.validateGpsPoint({lat:52,lon:13,timestamp:0,accuracy:4},{lat:52,lon:13.0001,timestamp:10000,accuracy:4},true).reason,'paused')});

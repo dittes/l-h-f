@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173f2a">
+<title>Spritzenrechner – Feldspritze auslitern & Düsenausstoß berechnen</title>
+<meta name="description" content="Kostenloser Spritzenrechner für Landwirte. Düsenausstoß, l/ha, Fahrgeschwindigkeit und Tankfüllungen berechnen sowie Feldspritze Schritt für Schritt auslitern.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Spritzenrechner & Düsen-Kalibrator">
+<meta property="og:description" content="Feldspritze in wenigen Minuten prüfen und korrekt einstellen.">
+<meta property="og:image" content="https://farmtools-fahrgassenrechner.openai176656.chatgpt.site/og.png">
+<link rel="manifest" href="../manifest.json">
+<link rel="icon" href="../icon.svg">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="spritze.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Wie litert man eine Feldspritze aus?","acceptedAnswer":{"@type":"Answer","text":"Jede Düse wird über eine definierte Zeit aufgefangen, gemessen und mit dem rechnerischen Sollwert verglichen."}},{"@type":"Question","name":"Wie berechnet man den Düsenausstoß?","acceptedAnswer":{"@type":"Answer","text":"Wasseraufwand mal Geschwindigkeit mal Düsenabstand geteilt durch 600."}},{"@type":"Question","name":"Wann ist eine Düse verschlissen?","acceptedAnswer":{"@type":"Answer","text":"Auffällige Abweichungen können auf Verschleiß hindeuten. Maßgeblich bleiben Herstellerangaben und geltende Vorgaben."}},{"@type":"Question","name":"Funktioniert der Rechner offline?","acceptedAnswer":{"@type":"Answer","text":"Ja. Nach dem ersten Laden funktioniert Farmtools offline."}}]}</script>
+</head>
+<body>
+<header class="site-header">
+<a class="brand" href="../index.html">
+<span class="brand-mark">F</span>
+<span>
+<b>Farmtools</b>
+<small>Werkzeuge für den Acker</small>
+</span>
+</a>
+<nav class="tool-nav" aria-label="Werkzeuge">
+<a href="../index.html">Fahrgassen</a>
+<a href="../abdrehrechner/index.html">Abdrehen</a>
+<a href="../guellerechner/index.html">Gülle & GPS</a>
+<a class="active" href="./index.html">Spritze</a>
+<a href="../hektarzaehler/index.html">GPS-Hektar</a>
+<a href="../saatgutrechner/index.html">Saatgut</a>
+<a href="../duengerstreuer/index.html">Streuer</a>
+<a href="../tools/index.html">Compliance</a>
+</nav>
+<div class="header-actions">
+<span class="tool-count">Werkzeug 04</span>
+<button id="themeToggle" class="icon-button" type="button" aria-label="Darstellung wechseln">◐</button>
+</div>
+</header>
+<main>
+<section class="spray-hero">
+<div>
+<div class="eyebrow">
+<span>
+</span> Berechnen · Auslitern · Bewerten</div>
+<h1>Spritzen<span>rechner</span>
+</h1>
+<p>Feldspritze berechnen, auslitern und Düsen prüfen.</p>
+</div>
+<div class="nozzle-preview">
+<i>
+</i>
+<span>SOLL JE DÜSE</span>
+<b>1,33</b>
+<small>l/min</small>
+</div>
+</section>
+<nav class="spray-nav">
+<a href="#calculator">Schnellrechner</a>
+<a href="#inspection">Düsen auslitern</a>
+<a href="#sprayers">Spritzen</a>
+<a href="#extras">Weitere Rechner</a>
+</nav>
+
+<section class="spray-card" id="calculator">
+<div class="section-heading">
+<div>
+<span class="step">01</span>
+<div>
+<span class="mini-label">SCHNELLRECHNER</span>
+<h2>Feldspritze einstellen</h2>
+</div>
+</div>
+<span class="live-badge">
+<i>
+</i> live</span>
+</div>
+<div class="spray-modes">
+<label>
+<input type="radio" name="mode" value="flow" checked>
+<span>Düsenausstoß</span>
+</label>
+<label>
+<input type="radio" name="mode" value="rate">
+<span>l/ha</span>
+</label>
+<label>
+<input type="radio" name="mode" value="speed">
+<span>Geschwindigkeit</span>
+</label>
+<label>
+<input type="radio" name="mode" value="spacing">
+<span>Düsenabstand</span>
+</label>
+</div>
+<div class="spray-calc-grid">
+<div class="spray-inputs">
+<label id="rateField">Wasseraufwand<div>
+<input id="rate" inputmode="decimal" value="200">
+<span>l/ha</span>
+</div>
+</label>
+<label id="speedField">Geschwindigkeit<div>
+<input id="speed" inputmode="decimal" value="8">
+<span>km/h</span>
+</div>
+</label>
+<label id="spacingField">Düsenabstand<div>
+<input id="spacing" inputmode="decimal" value="50">
+<select id="spacingUnit">
+<option value="cm">cm</option>
+<option value="m">m</option>
+</select>
+</div>
+</label>
+<label id="flowField" hidden>Düsenausstoß<div>
+<input id="nozzleFlow" inputmode="decimal" value="1,33">
+<span>l/min</span>
+</div>
+</label>
+<label>Arbeitsbreite<div>
+<input id="boomWidth" inputmode="decimal" value="18">
+<span>m</span>
+</div>
+</label>
+<label>Anzahl Düsen<div>
+<input id="nozzleCount" inputmode="numeric" value="36">
+<span>Stk.</span>
+</div>
+</label>
+</div>
+<div class="spray-results">
+<div class="primary-result">
+<span id="resultLabel">Düsenausstoß</span>
+<b id="resultValue">1,33</b>
+<small id="resultUnit">l/min je Düse</small>
+</div>
+<div class="spray-metrics">
+<div>
+<span>Gesamtdurchfluss</span>
+<b id="totalFlow">48,0 l/min</b>
+</div>
+<div>
+<span>Alternative Berechnung</span>
+<b id="boomFlow">48,0 l/min</b>
+</div>
+<div>
+<span>Tankreichweite</span>
+<b id="tankCoverage">6,0 ha</b>
+</div>
+</div>
+<p id="consistency" class="spray-warning">
+</p>
+<p id="plausibility" class="spray-warning">
+</p>
+<details class="calculation">
+<summary>Rechnung anzeigen <span>＋</span>
+</summary>
+<div id="calcFormula">
+</div>
+</details>
+<div class="spray-actions">
+<button id="shareCalc" class="spray-secondary" type="button">↗ Teilen</button>
+<button id="prepareInspection" class="spray-primary" type="button">Düsenprüfung starten <b>→</b>
+</button>
+</div>
+<p id="calcMessage" class="inline-message">
+</p>
+</div>
+</div>
+</section>
+
+<section class="spray-card inspection-intro" id="inspection">
+<div>
+<span class="mini-label">DÜSEN AUSLITERN</span>
+<h2>Von Düse zu Düse. Mit klarer Bewertung.</h2>
+<p>Messdauer wählen, Wasser auffangen, Wert eingeben. Farmtools erkennt Abweichungen und statistische Ausreißer.</p>
+</div>
+<div class="inspection-demo">
+<span>DÜSE</span>
+<b>17 / 36</b>
+<i>+8,3 % · PRÜFEN</i>
+</div>
+<button id="openSetup" class="spray-primary" type="button">Düsenprüfung starten <b>→</b>
+</button>
+</section>
+
+<section class="spray-card" id="sprayers">
+<div class="section-heading">
+<div>
+<span class="step">02</span>
+<div>
+<span class="mini-label">SPRITZE KONFIGURIEREN</span>
+<h2>Meine Spritzen</h2>
+</div>
+</div>
+<span>lokal gespeichert</span>
+</div>
+<div class="config-columns">
+<div class="sprayer-form">
+<label>Name<input id="sprayerName" value="Amazone UF">
+</label>
+<label>Arbeitsbreite<input id="configWidth" inputmode="decimal" value="18">
+<small>m</small>
+</label>
+<label>Anzahl Düsen<input id="configCount" inputmode="numeric" value="36">
+</label>
+<label>Düsenabstand<input id="configSpacing" inputmode="decimal" value="50">
+<small>cm</small>
+</label>
+<label>Tankvolumen<input id="tankVolume" inputmode="decimal" value="1200">
+<small>l</small>
+</label>
+<label>Teilbreiten<input id="sectionCount" inputmode="numeric" value="5">
+</label>
+<label>Arbeitsdruck (optional)<input id="workingPressure" inputmode="decimal" value="3">
+<small>bar</small>
+</label>
+<button id="saveSprayer" class="spray-primary" type="button">Spritze speichern <b>＋</b>
+</button>
+<p id="configWarning" class="spray-warning">
+</p>
+</div>
+<div>
+<h3>Gespeicherte Spritzen</h3>
+<div id="sprayerList" class="item-list">
+</div>
+<h3>Prüfprotokolle</h3>
+<div id="inspectionList" class="item-list">
+</div>
+</div>
+</div>
+</section>
+
+<section class="extras" id="extras">
+<div class="extra-card">
+<span class="mini-label">DRUCKÄNDERUNG</span>
+<h2>Durchfluss & Druck</h2>
+<div class="extra-fields">
+<label>Bekannter Durchfluss<input id="pressureFlow" value="1,20">
+<small>l/min</small>
+</label>
+<label>Referenzdruck<input id="pressure1" value="3">
+<small>bar</small>
+</label>
+<label id="pressure2Label">Neuer Druck<input id="pressure2" value="4">
+<small>bar</small>
+</label>
+<label id="targetFlowLabel" hidden>Zieldurchfluss<input id="targetPressureFlow" value="1,40">
+<small>l/min</small>
+</label>
+</div>
+<div class="mini-toggle">
+<label>
+<input type="radio" name="pressureMode" value="flow" checked>
+<span>Durchfluss</span>
+</label>
+<label>
+<input type="radio" name="pressureMode" value="pressure">
+<span>Druck</span>
+</label>
+</div>
+<div class="extra-result">
+<span id="pressureResultLabel">Neuer Durchfluss</span>
+<b id="pressureResult">ca. 1,39 l/min</b>
+</div>
+<p>Nur als Näherung für dieselbe Düse. Hersteller-Düsentabelle beachten.</p>
+</div>
+<div class="extra-card">
+<span class="mini-label">100-M-KALIBRIERUNG</span>
+<h2>Geschwindigkeit prüfen</h2>
+<div class="extra-fields">
+<label>Strecke<input id="testDistance" value="100">
+<small>m</small>
+</label>
+<label>Zeit<input id="testSeconds" value="45">
+<small>sec</small>
+</label>
+<label>Zielgeschwindigkeit<input id="testSpeed" value="8">
+<small>km/h</small>
+</label>
+</div>
+<div class="extra-result">
+<span>Berechnet</span>
+<b id="speedResult">8,0 km/h</b>
+<small id="timeResult">45 Sekunden für 100 m</small>
+</div>
+<div class="timer-buttons">
+<button id="distanceTimer" class="spray-primary" type="button">100-m-Test starten <b>▶</b>
+</button>
+<button id="gpsSpeed" class="spray-secondary" type="button">⌖ GPS prüfen</button>
+</div>
+<p id="gpsSpeedText">GPS ist nur ein Hilfsmittel, kein RTK-System.</p>
+</div>
+<div class="extra-card mix-card">
+<span class="mini-label">TANKMISCHUNG</span>
+<h2>Tankfüllungen & Produkte</h2>
+<div class="extra-fields">
+<label>Feldfläche<input id="mixArea" value="14,8">
+<small>ha</small>
+</label>
+<label>Wasseraufwand<input id="mixRate" value="200">
+<small>l/ha</small>
+</label>
+<label>Tank<input id="mixTank" value="1200">
+<small>l</small>
+</label>
+</div>
+<div id="products">
+</div>
+<button id="addProduct" class="spray-secondary" type="button">＋ Produkt hinzufügen</button>
+<div class="mix-results">
+<div>
+<span>Gesamtbedarf</span>
+<b id="mixNeed">2.960 l</b>
+</div>
+<div>
+<span>Tankfüllungen</span>
+<b id="mixLoads">3</b>
+</div>
+<div>
+<span>Volle Füllung</span>
+<b id="fullMix">6,0 ha · Produkt 4,80 l</b>
+</div>
+<div>
+<span>Letzte Füllung</span>
+<b id="lastMix">560 l · Produkt 2,24 l</b>
+</div>
+</div>
+<p>Nur Mengenberechnung. Zulassung, Mischbarkeit, Reihenfolge und Anwendungsvorgaben aus den gültigen Produktinformationen übernehmen.</p>
+</div>
+</section>
+
+<section class="knowledge spray-knowledge">
+<div class="knowledge-intro">
+<span class="eyebrow">
+<i>
+</i> Praxiswissen</span>
+<h2>Feldspritze richtig auslitern</h2>
+<p>Eine Düsenprüfung zeigt sowohl einzelne Ausreißer als auch eine insgesamt abweichende Ausbringmenge.</p>
+</div>
+<div class="article-grid">
+<article>
+<span>01</span>
+<h3>Düsenausstoß berechnen</h3>
+<p>l/ha × km/h × Düsenabstand ÷ 600. Bei 200 l/ha, 8 km/h und 50 cm ergeben sich 1,33 l/min.</p>
+</article>
+<article>
+<span>02</span>
+<h3>Einzelne Düsen prüfen</h3>
+<p>Über eine feste Messzeit auffangen, in ml messen und mit dem zeitanteiligen Soll vergleichen.</p>
+</article>
+<article>
+<span>03</span>
+<h3>Geschwindigkeit kontrollieren</h3>
+<p>100 m in 45 Sekunden entsprechen 8 km/h. Alternativ unterstützt Smartphone-GPS die Kontrolle.</p>
+</article>
+<article>
+<span>04</span>
+<h3>Tankreichweite</h3>
+<p>1.200 l ÷ 200 l/ha ergeben 6 ha pro voller Tankfüllung.</p>
+</article>
+</div>
+<div class="faq">
+<h2>Häufige Fragen</h2>
+<details>
+<summary>Wie litert man eine Feldspritze aus?<span>＋</span>
+</summary>
+<p>Jede Düse über dieselbe Zeit auffangen, Messmenge erfassen und gegen den Sollwert bewerten.</p>
+</details>
+<details>
+<summary>Wann ist eine Düse verschlissen?<span>＋</span>
+</summary>
+<p>Deutlich erhöhter Durchfluss kann auf Verschleiß hindeuten. Die App kennzeichnet nur Messabweichungen; maßgeblich sind Düsentabelle und Vorgaben.</p>
+</details>
+<details>
+<summary>Wie erkenne ich eine verstopfte Düse?<span>＋</span>
+</summary>
+<p>Ein stark zu niedriger Durchfluss ist ein Hinweis auf Verstopfung oder ein anderes Durchflussproblem, aber keine sichere Diagnose.</p>
+</details>
+<details>
+<summary>Funktioniert der Rechner offline?<span>＋</span>
+</summary>
+<p>Ja. Nach dem ersten Laden funktioniert Farmtools offline.</p>
+</details>
+</div>
+</section>
+</main>
+<footer>
+<div class="footer-brand">
+<b>Farmtools</b>
+<p>Präzise Werkzeuge für praktische Landwirtschaft.</p>
+</div>
+<div>
+<b>Werkzeuge</b>
+<a href="../index.html">Fahrgassen</a>
+<a href="../abdrehrechner/index.html">Abdrehen</a>
+<a href="../guellerechner/index.html">Gülle & GPS</a>
+<a href="./index.html">Spritze</a>
+<a href="../hektarzaehler/index.html">GPS-Hektarzähler</a>
+<a href="../saatgutrechner/index.html">Saatgut-Rechner</a>
+<a href="../duengerstreuer/index.html">Düngerstreuer</a>
+<a href="../tools/index.html">Compliance-Tools</a>
+</div>
+<div>
+<b>Rechtliches</b>
+<a href="../impressum/index.html">Impressum</a>
+<a href="../datenschutz/index.html">Datenschutz</a>
+</div>
+<p class="disclaimer">Dieses Tool ist eine Rechen- und Prüfhilfe. Maßgeblich sind die Betriebsanleitung der Spritze, die Düsentabellen des Herstellers sowie die für den jeweiligen Einsatz geltenden Vorgaben.</p>
+</footer>
+
+<div id="setupOverlay" class="spray-overlay" hidden role="dialog" aria-modal="true">
+<div class="setup-card">
+<button id="closeSetup" class="close-button" type="button">×</button>
+<span class="mini-label">NEUE DÜSENPRÜFUNG</span>
+<h2>Messung vorbereiten</h2>
+<label>Spritze<select id="inspectionSprayer">
+</select>
+</label>
+<div class="setup-summary" id="setupSummary">
+</div>
+<fieldset>
+<legend>Messdauer</legend>
+<div class="duration-options">
+<label>
+<input type="radio" name="duration" value="15">
+<span>15 sec</span>
+</label>
+<label>
+<input type="radio" name="duration" value="30" checked>
+<span>30 sec</span>
+</label>
+<label>
+<input type="radio" name="duration" value="60">
+<span>60 sec · empfohlen</span>
+</label>
+</div>
+</fieldset>
+<fieldset>
+<legend>Bewertung</legend>
+<div class="setup-fields">
+<label>Grün bis ±<input id="greenLimit" value="5">
+<small>%</small>
+</label>
+<label>Rot ab ±<input id="redLimit" value="10">
+<small>%</small>
+</label>
+</div>
+</fieldset>
+<label class="sound-option">
+<input id="timerSound" type="checkbox" checked> Signalton am Timerende</label>
+<button id="startInspection" class="spray-primary" type="button">Prüfung starten <b>→</b>
+</button>
+<p id="setupError" class="spray-warning">
+</p>
+</div>
+</div>
+
+<div id="testMode" class="nozzle-test" hidden role="dialog" aria-modal="true">
+<header>
+<span id="testSprayer">Amazone UF</span>
+<button id="exitTest" type="button">Beenden ×</button>
+</header>
+<main>
+<div class="test-progress">
+<span id="testCounter">Düse 1 / 36</span>
+<div>
+<i id="testProgressBar">
+</i>
+</div>
+<small id="testRemaining">35 Düsen verbleiben</small>
+</div>
+<div class="target-cup">
+<span>SOLL</span>
+<b id="testTarget">665 ml</b>
+<small id="testDuration">30 Sekunden</small>
+</div>
+<div class="countdown" id="countdown">
+<b id="countdownValue">30</b>
+<button id="startTimer" type="button">Messung starten</button>
+</div>
+<div id="measurementBlock" class="measurement-block">
+<label>Gemessen<div>
+<input id="measuredValue" inputmode="decimal" placeholder="665">
+<span>ml</span>
+</div>
+</label>
+<div class="adjust-buttons">
+<button data-adjust="-10">−10</button>
+<button data-adjust="-5">−5</button>
+<button data-adjust="5">+5</button>
+<button data-adjust="10">+10</button>
+</div>
+<div id="liveClass" class="live-class">
+<b>—</b>
+<span>Messwert eingeben</span>
+</div>
+<button id="samePrevious" type="button">Wie vorherige Düse</button>
+</div>
+<div class="test-actions">
+<button id="previousNozzle" type="button">← Zurück</button>
+<button id="skipNozzle" type="button">Überspringen</button>
+<button id="saveMeasurement" type="button">Nächste Düse →</button>
+</div>
+</main>
+</div>
+
+<div id="resultOverlay" class="spray-overlay" hidden role="dialog" aria-modal="true">
+<div class="inspection-result">
+<button id="closeInspectionResult" class="close-button" type="button">×</button>
+<span class="mini-label">DÜSENPRÜFUNG ABGESCHLOSSEN</span>
+<h2 id="inspectionTitle">33 OK · 2 prüfen · 1 auffällig</h2>
+<div class="summary-stats" id="summaryStats">
+</div>
+<h3>Düsenübersicht</h3>
+<div id="nozzleTiles" class="nozzle-tiles">
+</div>
+<div class="result-columns">
+<div>
+<h3>Auffällige Düsen</h3>
+<div id="problemList">
+</div>
+</div>
+<div>
+<h3>Gestänge & Teilbreiten</h3>
+<div id="sectionStats">
+</div>
+</div>
+</div>
+<details>
+<summary>Statistische Details</summary>
+<div id="statDetails">
+</div>
+</details>
+<div class="result-actions">
+<button id="remeasure" class="spray-primary" type="button">Auffällige nachmessen <b>↻</b>
+</button>
+<button id="saveInspection" class="spray-secondary" type="button">Protokoll speichern</button>
+<button id="shareInspection" class="spray-secondary" type="button">↗ Teilen</button>
+</div>
+<p id="inspectionMessage" class="inline-message">
+</p>
+</div>
+</div>
+<script src="../farmtools-ui.js"></script>
+<script src="logic.js">
+</script>
+<script src="spritze.js" defer>
+</script>
+</body>
+</html>

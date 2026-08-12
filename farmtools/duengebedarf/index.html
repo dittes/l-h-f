@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D&uuml;ngebedarfsrechner Stickstoff | Farmtools</title>
+<meta name="description" content="Verbleibenden Stickstoff-D&uuml;ngebedarf transparent berechnen &ndash; mit Kulturwert, Nmin und Abschl&auml;gen.">
+<link rel="canonical" href="https://farmtools-fahrgassenrechner.openai176656.chatgpt.site/duengebedarf/">
+<link rel="manifest" href="../manifest.json">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../compliance/compliance.css">
+</head>
+<body>
+<header class="site-header"><a class="brand" href="../index.html"><span class="brand-mark">F</span><span><b>Farmtools</b><small>Werkzeuge f&uuml;r den Acker</small></span></a><nav class="tool-nav"><a href="../index.html">Fahrgassen</a><a href="../saatgutrechner/index.html">Saatgut</a><a class="active" href="../tools/index.html">Compliance</a></nav></header><main><section class="compliance-hero"><div>
+<div class="eyebrow">
+<span></span> Transparent &middot; nachvollziehbar &middot; lokal</div>
+<h1>D&uuml;nge<span>bedarf</span>
+</h1>
+<p>Berechne den verbleibenden N-D&uuml;ngebedarf mit offen ausgewiesenen Annahmen und Abschl&auml;gen.</p>
+</div></section><nav class="compliance-nav"><a href="../duengen-heute/index.html">D&uuml;ngung heute</a><a class="active" href="./index.html">D&uuml;ngebedarf</a><a href="../pflanzenschutz-check/index.html">Pflanzenschutz</a></nav><section class="compliance-panel compliance-grid"><form id="needForm" class="compliance-form">
+<label>Kultur<select id="culture"></select></label><label>Fl&auml;che<input id="area" inputmode="decimal" value="12,4"><small>ha</small></label><label>Erwarteter Ertrag<input id="yield" inputmode="decimal"><small>dt/ha</small></label><label>Nmin<input id="nmin" inputmode="decimal" value="40"><small>kg N/ha</small></label><label>Organische D&uuml;ngung Vorjahr<input id="organic" inputmode="decimal" value="0"><small>kg Gesamt-N/ha</small></label><label>Vorfrucht-/Zwischenfruchtabschlag<input id="precrop" inputmode="decimal" value="0"><small>kg N/ha</small></label><label class="full">Bereits ausgebrachter N<input id="applied" inputmode="decimal" value="0"><small>kg N/ha</small></label><button class="compliance-primary" type="submit">BEDARF BERECHNEN <b>&rarr;</b></button>
+</form>
+<aside id="needResult" class="result-card unknown" aria-live="polite"><span class="status">BEREIT</span><h3>Werte eingeben</h3>
+<p>Die Rechnung ber&uuml;cksichtigt ausschlie&szlig;lich die sichtbar aufgef&uuml;hrten Faktoren.</p></aside></section><section class="compliance-content"><h2>Wie viel Stickstoff darf ich d&uuml;ngen?</h2>
+<p>Der Stickstoffd&uuml;ngebedarf ist eine standortbezogene Obergrenze. Die D&uuml;ngeverordnung nennt Kulturwert, Ertragsniveau, Nmin, Bodennachlieferung, Vorfruchtwirkung und organische D&uuml;ngung als Faktoren. Dieser Rechner macht die eingegebenen Rechenschritte sichtbar; f&uuml;r weitere Standortfaktoren und regionale Verfahren sind die Vorgaben der zust&auml;ndigen Landesstelle einzubeziehen.</p>
+<h2>Rechnung ohne Black Box</h2>
+<p>Die Kulturwerte und Ertragsbez&uuml;ge stammen aus Anlage 4 der D&uuml;ngeverordnung. Der Rechner ber&uuml;cksichtigt in dieser Basisversion die Ertragskorrektur, Nmin, 10 % organische Vorjahresd&uuml;ngung, Vorfruchtabschlag und bereits ausgebrachten N. Nicht eingegebene Faktoren werden nicht gesch&auml;tzt.</p>
+<div class="trust-note">Keine vollst&auml;ndige D&uuml;ngebedarfsermittlung und kein beh&ouml;rdlicher Nachweis. Pr&uuml;fe insbesondere landesrechtliche Werte, Bodennachlieferung und Sonderregelungen.</div></section></main><footer><div class="footer-brand">
+<b>Farmtools</b><p>Pr&auml;zise Werkzeuge f&uuml;r praktische Landwirtschaft.</p>
+</div>
+<div>
+<b>Compliance</b><a href="../duengen-heute/index.html">D&uuml;ngung heute pr&uuml;fen</a><a href="../pflanzenschutz-check/index.html">Pflanzenschutz</a>
+</div>
+<div>
+<b>Rechtliches</b><a href="../impressum/index.html">Impressum</a><a href="../datenschutz/index.html">Datenschutz</a>
+</div></footer><script src="../farmtools-ui.js"></script><script src="../compliance/logic.js"></script><script src="need.js" defer></script>
+</body>
+</html>

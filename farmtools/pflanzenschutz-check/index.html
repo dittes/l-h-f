@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pflanzenschutz-Compliance pr&uuml;fen | Farmtools</title>
+<meta name="description" content="Pflanzenschutz-Anwendung transparent pr&uuml;fen: Produkt, Kultur und Anwendung erfassen, BVL-Quelle direkt &ouml;ffnen.">
+<link rel="canonical" href="https://farmtools-fahrgassenrechner.openai176656.chatgpt.site/pflanzenschutz-check/">
+<link rel="manifest" href="../manifest.json">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../compliance/compliance.css">
+</head>
+<body>
+<header class="site-header"><a class="brand" href="../index.html"><span class="brand-mark">F</span><span><b>Farmtools</b><small>Werkzeuge f&uuml;r den Acker</small></span></a><nav class="tool-nav"><a href="../index.html">Fahrgassen</a><a href="../saatgutrechner/index.html">Saatgut</a><a class="active" href="../tools/index.html">Compliance</a></nav></header><main><section class="compliance-hero"><div>
+<div class="eyebrow">
+<span></span> Quelle vor Aussage</div>
+<h1>Pflanzenschutz <span>pr&uuml;fen</span>
+</h1>
+<p>Erfasse die geplante Anwendung und &ouml;ffne die ma&szlig;gebliche BVL-Datenquelle direkt aus dem Check.</p>
+</div></section><nav class="compliance-nav"><a href="../duengen-heute/index.html">D&uuml;ngung heute</a><a href="../duengebedarf/index.html">D&uuml;ngebedarf</a><a class="active" href="./index.html">Pflanzenschutz</a></nav><section class="compliance-panel compliance-grid"><form id="psmForm" class="compliance-form">
+<label>Kultur<select id="psmCulture"><option value="">Bitte ausw&auml;hlen</option>
+<option value="winterweizen">Winterweizen</option>
+<option value="wintergerste">Wintergerste</option>
+<option value="mais">Mais</option>
+<option value="winterraps">Raps</option>
+<option value="kartoffeln">Kartoffeln</option>
+<option value="zuckerrueben">Zuckerr&uuml;ben</option>
+<option value="sonnenblumen">Sonnenblumen</option>
+<option value="gruenland">Gr&uuml;nland</option></select></label><label>Produkt / Wirkstoff<input id="product" placeholder="Handelsname eingeben"></label><label>Anwendungsdatum<input id="psmDate" type="date"></label><label>Aufwandmenge<input id="rate" inputmode="decimal" placeholder="z. B. 1,0"><small>l oder kg/ha</small></label><label>Bereits erfolgte Anwendungen<input id="applications" inputmode="numeric" value="0"></label><label>Abstand zum Gew&auml;sser<input id="waterDistance" inputmode="decimal" placeholder="z. B. 5"><small>m</small></label><label class="full">D&uuml;sen- / Abdriftklasse<select id="drift"><option value="">nicht angegeben</option>
+<option>50 %</option>
+<option>75 %</option>
+<option>90 %</option></select></label><button class="compliance-primary" type="submit">ANWENDUNG PR&Uuml;FEN <b>&rarr;</b></button>
+</form>
+<aside id="psmResult" class="result-card unknown" aria-live="polite"><span class="status">BVL-DATEN N&Ouml;TIG</span><h3>Keine Produktdaten lokal gespeichert</h3>
+<p>F&uuml;r Pflanzenschutz gibt es keine Demo-Zulassungen. Erst die offizielle BVL-Datenbank kann Produkt- und Anwendungsauflagen best&auml;tigen.</p></aside></section><section class="compliance-content"><h2>Darf ich dieses Pflanzenschutzmittel einsetzen?</h2>
+<p>Eine belastbare Entscheidung ben&ouml;tigt die konkrete Zulassung und die dazugeh&ouml;rige Anwendung: Kultur, Indikation, Aufwandmenge, Entwicklungsstadium, Auflagen und Gew&auml;sserabstand. Farmtools erfindet daf&uuml;r keine Produktdaten. Der Check b&uuml;ndelt deine Eingaben und verweist zur offiziellen BVL-Datenbank beziehungsweise deren Programmierschnittstelle.</p>
+<h2>Wie geht es weiter?</h2>
+<p>Suche das konkrete Mittel in der BVL-Datenbank, pr&uuml;fe dort Zulassung, Anwendungsgebiet und Anwendungsbestimmungen sowie das Etikett. Eine sp&auml;tere Anbindung der offiziellen BVL-PSM-API ist &uuml;ber die bestehende Datenabstraktion vorbereitet.</p>
+<div class="trust-note">Keine Zulassungsaussage ohne verifizierte BVL-Produkt- und Anwendungsdaten. Ma&szlig;geblich sind die aktuelle Zulassung, Auflagen und das Etikett.</div></section></main><footer><div class="footer-brand">
+<b>Farmtools</b><p>Pr&auml;zise Werkzeuge f&uuml;r praktische Landwirtschaft.</p>
+</div>
+<div>
+<b>Compliance</b><a href="../duengen-heute/index.html">D&uuml;ngung heute</a><a href="../duengebedarf/index.html">D&uuml;ngebedarf</a>
+</div>
+<div>
+<b>Rechtliches</b><a href="../impressum/index.html">Impressum</a><a href="../datenschutz/index.html">Datenschutz</a>
+</div></footer><script src="../farmtools-ui.js"></script><script src="../compliance/logic.js"></script><script src="check.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#173f2a">
+  <meta name="description" content="Kostenloser Abdrehrechner für Sämaschinen und Drillmaschinen. Berechne Sollgewicht, Abdrehfläche, Radumdrehungen und Korrekturfaktor.">
+  <meta property="og:type" content="website">
+<meta property="og:title" content="Abdrehrechner – Sämaschine richtig abdrehen">
+<meta property="og:description" content="Sollgewicht, Abdrehfläche, Radumdrehungen und Korrekturfaktor Schritt für Schritt berechnen.">
+<meta property="og:image" content="https://farmtools-fahrgassenrechner.openai176656.chatgpt.site/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://farmtools-fahrgassenrechner.openai176656.chatgpt.site/og.png">
+  <title>Abdrehrechner – Sämaschine richtig abdrehen</title>
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="abdreh.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Wie dreht man eine Sämaschine ab?","acceptedAnswer":{"@type":"Answer","text":"Aussaatstärke und Testfläche festlegen, Maschine vorbereiten, Saatgut auffangen und wiegen, Abweichung berechnen, Einstellung korrigieren und erneut prüfen."}},{"@type":"Question","name":"Wie berechnet man die Abdrehmenge?","acceptedAnswer":{"@type":"Answer","text":"Aussaatstärke in kg/ha mal Testfläche in m² geteilt durch 10.000."}},{"@type":"Question","name":"Wie viel Fläche sind 1/40 Hektar?","acceptedAnswer":{"@type":"Answer","text":"Ein Vierzigstel Hektar entspricht 250 Quadratmetern."}},{"@type":"Question","name":"Wie viele Quadratmeter sind 1/100 Hektar?","acceptedAnswer":{"@type":"Answer","text":"Ein Hundertstel Hektar entspricht 100 Quadratmetern."}},{"@type":"Question","name":"Wie berechnet man die Radumdrehungen?","acceptedAnswer":{"@type":"Answer","text":"Testfläche geteilt durch Arbeitsbreite und Radumfang ergibt die benötigten Radumdrehungen."}},{"@type":"Question","name":"Muss ich nach der Einstellung erneut abdrehen?","acceptedAnswer":{"@type":"Answer","text":"Ja. Eine Kontroll-Abdrehprobe bestätigt, ob die Korrektur innerhalb der gewählten Toleranz liegt."}},{"@type":"Question","name":"Kann ich den Rechner offline benutzen?","acceptedAnswer":{"@type":"Answer","text":"Ja. Die installierte Web-App funktioniert nach dem ersten Laden ohne Internet."}}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#assistent">Zum Abdrehrechner</a>
+  <header class="site-header">
+    <a class="brand" href="../index.html">
+<span class="brand-mark" aria-hidden="true">F</span>
+<span>
+<b>Farmtools</b>
+<small>Werkzeuge für den Acker</small>
+</span>
+</a>
+    <nav class="tool-nav" aria-label="Werkzeuge">
+<a href="../index.html">Fahrgassen</a>
+<a class="active" href="./index.html">Abdrehen</a>
+<a href="../guellerechner/index.html">Gülle & GPS</a>
+<a href="../spritzenrechner/index.html">Spritze</a>
+<a href="../hektarzaehler/index.html">GPS-Hektar</a>
+<a href="../saatgutrechner/index.html">Saatgut</a>
+<a href="../duengerstreuer/index.html">Streuer</a>
+<a href="../tools/index.html">Compliance</a>
+</nav>
+    <div class="header-actions">
+<span class="tool-count">Werkzeug 02</span>
+<button id="themeToggle" class="icon-button" type="button" aria-label="Darstellung wechseln">◐</button>
+</div>
+  </header>
+
+  <main>
+    <section class="cal-hero">
+      <div>
+<div class="eyebrow">
+<span>
+</span> Geführt bis zum passenden Ergebnis</div>
+<h1>Abdreh<span>rechner</span>
+</h1>
+<p>Sämaschine schnell und exakt abdrehen.</p>
+</div>
+      <div class="hero-measure" aria-hidden="true">
+<span>Soll</span>
+<b>4,50</b>
+<small>kg</small>
+<i>
+</i>
+</div>
+    </section>
+
+    <section class="start-card" id="assistent">
+      <div>
+<span class="mini-label">ABDREHASSISTENT</span>
+<h2>In wenigen Schritten zur passenden Einstellung.</h2>
+<p>Der Assistent berechnet, begleitet die Messung und führt dich sicher durch jede Kontrollprobe.</p>
+</div>
+      <button id="startWizard" class="cal-primary" type="button">Abdrehprobe starten <b>→</b>
+</button>
+      <div class="start-links">
+<button id="openLast" type="button">Letzte Abdrehprobe</button>
+<button data-scroll="machines" type="button">Gespeicherte Maschinen</button>
+<button data-scroll="quick" type="button">Direkter Rechner</button>
+</div>
+    </section>
+
+    <section id="wizard" class="wizard" hidden aria-live="polite">
+      <div class="wizard-top">
+<div>
+<span id="stepLabel">Schritt 1 von 5</span>
+<div class="progress" id="progress" aria-hidden="true">
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+</div>
+</div>
+<button id="restartWizard" type="button">Neu starten ↻</button>
+</div>
+
+      <div class="wizard-step active" data-step="1">
+        <span class="mini-label">AUSSAAT</span>
+<h2>Welche Aussaatstärke möchtest du fahren?</h2>
+        <div class="mode-toggle">
+<label>
+<input type="radio" name="rateMode" value="kg" checked>
+<span>kg/ha</span>
+</label>
+<label>
+<input type="radio" name="rateMode" value="grains">
+<span>Körner/m²</span>
+</label>
+</div>
+        <div id="kgRateBlock" class="big-input">
+<label for="rate">Aussaatstärke</label>
+<div>
+<input id="rate" inputmode="decimal" value="180">
+<span>kg/ha</span>
+</div>
+</div>
+        <div id="grainRateBlock" class="input-grid" hidden>
+          <label>Körner/m²<input id="grains" inputmode="decimal" value="350">
+</label>
+<label>TKG<input id="tkg" inputmode="decimal" value="45">
+<small>g</small>
+</label>
+<label>Keimfähigkeit<input id="germination" inputmode="decimal" value="95">
+<small>%</small>
+</label>
+          <div class="formula-result">
+<span>Errechnete Saatmenge</span>
+<b id="grainRate">165,8 kg/ha</b>
+<small>Körner/m² × TKG ÷ Keimfähigkeit</small>
+</div>
+        </div>
+        <label class="text-field">Kultur (optional)<select id="crop">
+<option>Winterweizen</option>
+<option>Gerste</option>
+<option>Roggen</option>
+<option>Raps</option>
+<option>Mais</option>
+<option>Erbsen</option>
+<option>Bohnen</option>
+<option>Zwischenfrucht</option>
+<option>Sonstige</option>
+</select>
+</label>
+        <label class="text-field">Sorte / Charge (optional)<input id="variety" placeholder="z. B. Chevignon">
+</label>
+      </div>
+
+      <div class="wizard-step" data-step="2" hidden>
+        <span class="mini-label">MASCHINE</span>
+<h2>Welche Sämaschine verwendest du?</h2>
+        <label class="text-field">Gespeicherte Maschine<select id="machineSelect">
+<option value="">Neue Maschine anlegen</option>
+</select>
+</label>
+        <div class="input-grid machine-inputs">
+<label>Name<input id="machineName" value="Amazone D7">
+</label>
+<label>Arbeitsbreite<input id="machineWidth" inputmode="decimal" value="3,00">
+<small>m</small>
+</label>
+<label>Anzahl Reihen<input id="machineRows" inputmode="numeric" value="24">
+<small>optional</small>
+</label>
+<div class="formula-result">
+<span>Reihenabstand</span>
+<b id="rowDistance">12,5 cm</b>
+<small>Breite ÷ Reihen</small>
+</div>
+<label>Kurbelumdrehungen laut Anleitung<input id="machineCrankTurns" inputmode="decimal" placeholder="z. B. 23">
+<small>optional</small>
+</label>
+<label>entsprechen<input id="machineCrankArea" inputmode="decimal" value="250">
+<small>m²</small>
+</label>
+</div>
+        <div class="dose-settings">
+<h3>Was wird abgedreht?</h3>
+<div class="mode-toggle three">
+<label>
+<input type="radio" name="doseScope" value="full" checked>
+<span>Ganze Maschine</span>
+</label>
+<label>
+<input type="radio" name="doseScope" value="partial">
+<span>Teilbreite</span>
+</label>
+<label>
+<input type="radio" name="doseScope" value="units">
+<span>Dosierer</span>
+</label>
+</div>
+<label id="partialBlock" class="text-field" hidden>Abgedrehte Dosierbreite<input id="doseWidth" inputmode="decimal" value="1,50">
+<small>m</small>
+</label>
+<label id="unitBlock" class="text-field" hidden>Anzahl identischer Dosierer<input id="doserCount" inputmode="numeric" value="2">
+</label>
+</div>
+        <button id="saveMachine" class="cal-secondary" type="button">＋ Maschine lokal speichern</button>
+<p id="machineMessage" class="inline-message">
+</p>
+      </div>
+
+      <div class="wizard-step" data-step="3" hidden>
+        <span class="mini-label">ABDREHFLÄCHE</span>
+<h2>Wie führst du die Abdrehprobe durch?</h2>
+        <div class="method-grid">
+          <label>
+<input type="radio" name="method" value="known" checked>
+<span>
+<b>A</b>Bekannte Fläche</span>
+</label>
+<label>
+<input type="radio" name="method" value="crank">
+<span>
+<b>B</b>Kurbelumdrehungen</span>
+</label>
+<label>
+<input type="radio" name="method" value="wheel">
+<span>
+<b>C</b>Radumfang</span>
+</label>
+<label>
+<input type="radio" name="method" value="custom">
+<span>
+<b>D</b>Eigene Fläche</span>
+</label>
+        </div>
+        <div id="knownMethod" class="method-panel">
+<div class="area-presets">
+<button type="button" data-area="1000">1/10 ha<small>1.000 m²</small>
+</button>
+<button type="button" data-area="500">1/20 ha<small>500 m²</small>
+</button>
+<button class="active" type="button" data-area="250">1/40 ha<small>250 m²</small>
+</button>
+<button type="button" data-area="200">1/50 ha<small>200 m²</small>
+</button>
+<button type="button" data-area="100">1/100 ha<small>100 m²</small>
+</button>
+</div>
+</div>
+        <div id="crankMethod" class="method-panel" hidden>
+<div class="input-grid">
+<label>Kurbelumdrehungen<input id="crankTurns" inputmode="decimal" value="23">
+</label>
+<label>entsprechen Fläche<input id="crankArea" inputmode="decimal" value="250">
+<small>m²</small>
+</label>
+</div>
+<p>Verwende ausschließlich die Angabe aus der Betriebsanleitung deiner Maschine.</p>
+</div>
+        <div id="wheelMethod" class="method-panel" hidden>
+<div class="input-grid">
+<label>Radumfang<input id="wheelCirc" inputmode="decimal" value="2,10">
+<small>m</small>
+</label>
+<label>Radumdrehungen<input id="wheelTurns" inputmode="decimal" value="39,7">
+</label>
+</div>
+<div class="formula-result">
+<span>Berechnete Fläche</span>
+<b id="wheelAreaResult">250,1 m²</b>
+<small>Radumfang × Umdrehungen × Arbeitsbreite</small>
+</div>
+</div>
+        <div id="customMethod" class="method-panel" hidden>
+<div class="big-input">
+<label>Benutzerdefinierte Testfläche</label>
+<div>
+<input id="customArea" inputmode="decimal" value="250">
+<span>m²</span>
+</div>
+</div>
+</div>
+        <fieldset class="tolerance">
+<legend>Akzeptabler Zielbereich</legend>
+<div class="mode-toggle">
+<label>
+<input type="radio" name="tolerance" value="1">
+<span>±1 %</span>
+</label>
+<label>
+<input type="radio" name="tolerance" value="2" checked>
+<span>±2 %</span>
+</label>
+<label>
+<input type="radio" name="tolerance" value="3">
+<span>±3 %</span>
+</label>
+<label>
+<input type="radio" name="tolerance" value="5">
+<span>±5 %</span>
+</label>
+</div>
+</fieldset>
+        <div class="target-preview">
+<span>Zielgewicht</span>
+<b id="targetPreview">4,50 kg</b>
+<small id="targetRange">Akzeptabel: 4,41–4,59 kg</small>
+<p id="smallWeightWarning" hidden>Sehr kleines Abdrehgewicht. Eine größere Abdrehfläche verbessert die Messgenauigkeit.</p>
+</div>
+      </div>
+
+      <div class="wizard-step practical" data-step="4" hidden>
+        <span class="mini-label" id="runLabel">ABDREHPROBE 1</span>
+<h2>Bereit zum Abdrehen?</h2>
+        <div class="practical-target">
+<span>Sollgewicht</span>
+<b id="practicalTarget">4,50 kg</b>
+<small id="practicalDetail">für 250 m²</small>
+</div>
+        <div id="perDoserTarget" class="per-doser" hidden>
+</div>
+        <div class="checklist">
+<label>
+<input type="checkbox">
+<span>Saatgut eingefüllt</span>
+</label>
+<label>
+<input type="checkbox">
+<span>Dosiersystem vorbereitet</span>
+</label>
+<label>
+<input type="checkbox">
+<span>Abdrehbehälter eingesetzt</span>
+</label>
+<label>
+<input type="checkbox">
+<span>Richtige Übersetzung eingestellt</span>
+</label>
+</div>
+        <button id="readyToWeigh" class="cal-primary" type="button">Jetzt abdrehen <b>↓</b>
+</button>
+        <div id="weighBlock" class="weigh-block" hidden>
+          <div class="weight-unit">
+<button class="active" data-unit="kg" type="button">kg</button>
+<button data-unit="g" type="button">g</button>
+</div>
+          <div id="weightInputs">
+<div class="big-input">
+<label>Gewogenes Saatgut</label>
+<div>
+<input class="actual-weight" inputmode="decimal" placeholder="4,10">
+<span class="actual-unit">kg</span>
+</div>
+</div>
+</div>
+          <button id="evaluate" class="cal-primary" type="button">Auswerten <b>→</b>
+</button>
+        </div>
+      </div>
+
+      <div class="wizard-step evaluation" data-step="5" hidden>
+        <div id="evalStatus" class="eval-status">
+<span id="evalIcon">↗</span>
+<p id="evalOverline">Abdrehprobe 1</p>
+<h2 id="evalTitle">8,9 % zu wenig</h2>
+<small id="evalDetail">Ausbringmenge rechnerisch erhöhen</small>
+</div>
+        <div class="result-metrics">
+<div>
+<span>Soll</span>
+<b id="evalTarget">4,50 kg</b>
+</div>
+<div>
+<span>Ist</span>
+<b id="evalActual">4,10 kg</b>
+</div>
+<div>
+<span>Abweichung</span>
+<b id="evalDeviation">−8,9 %</b>
+</div>
+<div>
+<span>Korrekturfaktor</span>
+<b id="evalFactor">1,0976</b>
+</div>
+</div>
+        <div id="largeDeviation" class="large-warning" hidden>
+<b>Große Abweichung – zusätzlich prüfen</b>
+<p>Getriebestellung, Saatgutart, Schieberstellung, Dosierwalze, Abdrehfläche, Umdrehungen und Maßeinheit.</p>
+</div>
+        <section class="adjustment">
+<span class="mini-label">EINSTELLHILFE</span>
+<h3>Wie wird die Maschine eingestellt?</h3>
+<div class="mode-toggle three">
+<label>
+<input type="radio" name="adjustment" value="scale" checked>
+<span>Stufenlose Skala</span>
+</label>
+<label>
+<input type="radio" name="adjustment" value="gears">
+<span>Getriebestufen</span>
+</label>
+<label>
+<input type="radio" name="adjustment" value="electric">
+<span>Elektrisch</span>
+</label>
+</div>
+<div id="scaleAdjustment">
+<label class="text-field">Aktuelle Einstellung<input id="currentSetting" inputmode="decimal" value="32">
+</label>
+<label class="linear-check">
+<input id="linearScale" type="checkbox"> Meine Einstellskala verhält sich näherungsweise linear.</label>
+</div>
+<p id="adjustmentAdvice">Erhöhe die Einstellung so, dass ungefähr 9,8 % mehr Saatgut dosiert wird.</p>
+</section>
+        <details class="calculation">
+<summary>Rechnung anzeigen <span>＋</span>
+</summary>
+<div id="evaluationCalculation">
+</div>
+</details>
+        <section class="measurement-history">
+<span class="mini-label">MESSHISTORIE</span>
+<div id="sessionHistory">
+</div>
+</section>
+        <div class="eval-actions">
+<button id="repeatRun" class="cal-primary" type="button">Erneut abdrehen <b>↻</b>
+</button>
+<button id="finishRun" class="cal-secondary" type="button">Ergebnis speichern</button>
+<button id="shareRun" class="cal-secondary" type="button">↗ Teilen</button>
+</div>
+<p id="resultMessage" class="inline-message">
+</p>
+      </div>
+
+      <div class="wizard-nav">
+<button id="wizardBack" type="button">← Zurück</button>
+<button id="wizardNext" class="cal-primary" type="button">Weiter <b>→</b>
+</button>
+</div>
+      <p id="wizardError" class="wizard-error" role="alert">
+</p>
+    </section>
+
+    <section class="tool-section" id="quick">
+      <div class="tool-copy">
+<span class="mini-label">SCHNELLRECHNER</span>
+<h2>Direkt zum Ergebnis.</h2>
+<p>Für eine schnelle Kontrolle ohne Assistenten.</p>
+</div>
+      <div class="quick-card">
+<div class="input-grid">
+<label>Aussaatstärke<input id="quickRate" inputmode="decimal" value="180">
+<small>kg/ha</small>
+</label>
+<label>Testfläche<input id="quickArea" inputmode="decimal" value="250">
+<small>m²</small>
+</label>
+<label>Istgewicht<input id="quickActual" inputmode="decimal" value="4,10">
+<small>kg</small>
+</label>
+</div>
+<div class="quick-results">
+<div>
+<span>Sollgewicht</span>
+<b id="quickTarget">4,50 kg</b>
+</div>
+<div>
+<span>Abweichung</span>
+<b id="quickDeviation">8,9 % zu wenig</b>
+</div>
+<div>
+<span>Korrekturfaktor</span>
+<b id="quickFactor">1,0976</b>
+</div>
+</div>
+<details class="calculation">
+<summary>Rechnung anzeigen <span>＋</span>
+</summary>
+<div id="quickCalculation">
+</div>
+</details>
+</div>
+    </section>
+
+    <section class="tool-section wheel-tool">
+      <div class="tool-copy">
+<span class="mini-label">RADUMDREHUNGEN</span>
+<h2>Testfläche über das Rad.</h2>
+<p>Berechne Fläche oder benötigte Umdrehungen in beide Richtungen.</p>
+</div>
+      <div class="quick-card">
+<div class="mode-toggle">
+<label>
+<input type="radio" name="wheelCalcMode" value="area" checked>
+<span>Fläche berechnen</span>
+</label>
+<label>
+<input type="radio" name="wheelCalcMode" value="turns">
+<span>Umdrehungen berechnen</span>
+</label>
+</div>
+<div class="input-grid">
+<label>Arbeitsbreite<input id="wheelCalcWidth" inputmode="decimal" value="3">
+<small>m</small>
+</label>
+<label>Radumfang<input id="wheelCalcCirc" inputmode="decimal" value="2,10">
+<small>m</small>
+</label>
+<label id="wheelCalcTurnsLabel">Radumdrehungen<input id="wheelCalcTurns" inputmode="decimal" value="39,7">
+</label>
+<label id="wheelCalcAreaLabel" hidden>Gewünschte Fläche<input id="wheelCalcArea" inputmode="decimal" value="250">
+<small>m²</small>
+</label>
+</div>
+<div class="wheel-result">
+<span id="wheelCalcCaption">Testfläche</span>
+<b id="wheelCalcResult">250,1 m²</b>
+<small id="wheelCalcEquivalent">ungefähr 1/40 ha</small>
+</div>
+</div>
+    </section>
+
+    <section class="records" id="machines">
+<div>
+<span class="mini-label">LOKAL GESPEICHERT</span>
+<h2>Maschinen & Abdrehproben</h2>
+</div>
+<div class="records-grid">
+<div>
+<h3>Meine Maschinen</h3>
+<div id="machineList" class="record-list">
+</div>
+</div>
+<div>
+<h3>Meine Abdrehproben</h3>
+<div id="testHistory" class="record-list">
+</div>
+</div>
+</div>
+</section>
+
+    <section class="knowledge abdreh-knowledge">
+<div class="knowledge-intro">
+<span class="eyebrow">
+<i>
+</i> Praxiswissen</span>
+<h2>Sämaschine richtig abdrehen</h2>
+<p>Eine sorgfältige Abdrehprobe übersetzt die gewünschte Aussaatstärke in eine überprüfte Maschineneinstellung.</p>
+</div>
+<div class="article-grid">
+<article>
+<span>01</span>
+<h3>Wie funktioniert die Abdrehprobe?</h3>
+<p>Testfläche festlegen, Saatgut auffangen, exakt wiegen, Abweichung bestimmen, Maschine korrigieren und die Einstellung mit einer zweiten Probe bestätigen.</p>
+</article>
+<article>
+<span>02</span>
+<h3>Abdrehgewicht berechnen</h3>
+<p>Aussaatstärke × Testfläche ÷ 10.000. Bei 180 kg/ha und 250 m² ergibt das 4,50 kg.</p>
+</article>
+<article>
+<span>03</span>
+<h3>Maschine korrigieren</h3>
+<p>Sollgewicht ÷ Istgewicht ergibt den Korrekturfaktor. Eine konkrete Skalenstellung ist nur bei annähernd linearem Verhalten sinnvoll.</p>
+</article>
+<article>
+<span>04</span>
+<h3>Kontrolle ist entscheidend</h3>
+<p>Jede rechnerische Korrektur muss mit einer erneuten Abdrehprobe geprüft werden. Saatgut, Maschine und Bedingungen beeinflussen das Ergebnis.</p>
+</article>
+</div>
+      <div class="faq">
+<h2>Häufige Fragen</h2>
+<details>
+<summary>Wie dreht man eine Sämaschine ab?<span>＋</span>
+</summary>
+<p>Maschine nach Anleitung vorbereiten, definierte Fläche simulieren, Saatgut wiegen, vergleichen und erneut kontrollieren.</p>
+</details>
+<details>
+<summary>Wie viel Fläche sind 1/40 Hektar?<span>＋</span>
+</summary>
+<p>250 m². Ein Hektar entspricht 10.000 m².</p>
+</details>
+<details>
+<summary>Wie genau muss eine Abdrehprobe sein?<span>＋</span>
+</summary>
+<p>Die sinnvolle Toleranz hängt von Kultur, Saatmenge, Waage und Maschine ab. Der Rechner bietet 1 bis 5 Prozent als Vergleichsbereich, ersetzt aber keine Herstellervorgabe.</p>
+</details>
+<details>
+<summary>Was mache ich bei zu niedriger Menge?<span>＋</span>
+</summary>
+<p>Dosierung rechnerisch erhöhen, Maschinenmechanismus berücksichtigen und anschließend erneut abdrehen.</p>
+</details>
+<details>
+<summary>Kann ich den Rechner offline benutzen?<span>＋</span>
+</summary>
+<p>Ja. Nach dem ersten Laden funktioniert die installierte Web-App auch ohne Verbindung.</p>
+</details>
+</div>
+    </section>
+  </main>
+  <footer>
+<div class="footer-brand">
+<b>Farmtools</b>
+<p>Präzise Werkzeuge für praktische Landwirtschaft.</p>
+</div>
+<div>
+<b>Werkzeuge</b>
+<a href="../index.html">Fahrgassen</a>
+<a href="./index.html">Abdrehen</a>
+<a href="../guellerechner/index.html">Gülle & GPS</a>
+<a href="../spritzenrechner/index.html">Spritze</a>
+<a href="../hektarzaehler/index.html">GPS-Hektarzähler</a>
+<a href="../saatgutrechner/index.html">Saatgut-Rechner</a>
+<a href="../duengerstreuer/index.html">Düngerstreuer</a>
+<a href="../tools/index.html">Compliance-Tools</a>
+</div>
+<div>
+<b>Rechtliches</b>
+<a href="../impressum/index.html">Impressum</a>
+<a href="../datenschutz/index.html">Datenschutz</a>
+</div>
+<p class="disclaimer">Dieses Tool ist eine Rechenhilfe. Prüfe Einstellungen, Testfläche und Ergebnisse anhand deiner Maschinenkonfiguration und Betriebsanleitung.</p>
+</footer>
+  <script src="../farmtools-ui.js"></script>
+  <script src="abdreh.js" defer>
+</script>
+</body>
+</html>

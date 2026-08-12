@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173f2a">
+  <title>Gülle-Rechner – m³/ha und Geschwindigkeit berechnen</title>
+  <meta name="description" content="Kostenloser Güllerechner für Landwirte. Berechne Ausbringmenge, Fahrgeschwindigkeit, Fassreichweite und Flächenleistung und nutze GPS zur Kontrolle während der Fahrt.">
+  <meta property="og:type" content="website">
+<meta property="og:title" content="Gülle-Rechner & GPS-Ausbringassistent">
+<meta property="og:description" content="Stelle deine gewünschte Güllemenge ein und fahre mit der richtigen Geschwindigkeit.">
+<meta property="og:image" content="https://farmtools-fahrgassenrechner.openai176656.chatgpt.site/og.png">
+<meta name="twitter:card" content="summary_large_image">
+  <link rel="manifest" href="../manifest.json">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="guelle.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Wie berechnet man die Güllemenge pro Hektar?","acceptedAnswer":{"@type":"Answer","text":"Durchfluss mal 600 geteilt durch Arbeitsbreite und Geschwindigkeit ergibt m³/ha."}},{"@type":"Question","name":"Welche Geschwindigkeit muss ich beim Güllefahren fahren?","acceptedAnswer":{"@type":"Answer","text":"Durchfluss in m³/min mal 600 geteilt durch Zielmenge und Arbeitsbreite ergibt die Sollgeschwindigkeit in km/h."}},{"@type":"Question","name":"Wie weit reicht ein 18-m³-Güllefass?","acceptedAnswer":{"@type":"Answer","text":"Bei 25 m³/ha reicht es rechnerisch für 0,72 ha; bei 12 m Breite entspricht das etwa 600 Metern."}},{"@type":"Question","name":"Kann ich das Smartphone als Geschwindigkeitsanzeige nutzen?","acceptedAnswer":{"@type":"Answer","text":"Ja, zur Geschwindigkeitskontrolle und Schätzung. Smartphone-GPS ersetzt jedoch kein RTK-System."}},{"@type":"Question","name":"Funktioniert der Güllerechner offline?","acceptedAnswer":{"@type":"Answer","text":"Ja. Nach dem ersten Laden funktioniert die installierte Farmtools-App offline."}}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#quick">Zum Rechner</a>
+  <header class="site-header">
+<a class="brand" href="../index.html">
+<span class="brand-mark">F</span>
+<span>
+<b>Farmtools</b>
+<small>Werkzeuge für den Acker</small>
+</span>
+</a>
+<nav class="tool-nav" aria-label="Werkzeuge">
+<a href="../index.html">Fahrgassen</a>
+<a href="../abdrehrechner/index.html">Abdrehen</a>
+<a class="active" href="./index.html">Gülle & GPS</a>
+<a href="../spritzenrechner/index.html">Spritze</a>
+<a href="../hektarzaehler/index.html">GPS-Hektar</a>
+<a href="../saatgutrechner/index.html">Saatgut</a>
+<a href="../duengerstreuer/index.html">Streuer</a>
+<a href="../tools/index.html">Compliance</a>
+</nav>
+<div class="header-actions">
+<span class="tool-count">Werkzeug 03</span>
+<button id="themeToggle" class="icon-button" type="button" aria-label="Darstellung wechseln">◐</button>
+</div>
+</header>
+
+  <main>
+    <section class="slurry-hero">
+<div>
+<div class="eyebrow">
+<span>
+</span> Für Fass, Feld und Fahrmodus</div>
+<h1>Gülle<span>Rechner</span>
+</h1>
+<p>Stelle deine gewünschte Güllemenge ein und fahre mit der richtigen Geschwindigkeit.</p>
+<a href="#quick" class="hero-link">Jetzt berechnen <span>↓</span>
+</a>
+</div>
+<div class="terminal-preview" aria-hidden="true">
+<small>SOLL</small>
+<b>6,0</b>
+<span>km/h</span>
+<i>25 m³/ha</i>
+</div>
+</section>
+    <nav class="section-nav" aria-label="Güllerechner Bereiche">
+<a href="#quick">Schnellrechner</a>
+<a href="#gps">GPS-Ausbringung</a>
+<a href="#field">Feld planen</a>
+<a href="#configs">Kombinationen</a>
+</nav>
+
+    <section class="slurry-card calculator" id="quick">
+      <div class="section-title">
+<div>
+<span class="step">01</span>
+<div>
+<span class="mini-label">SCHNELLRECHNER</span>
+<h2>Was möchtest du berechnen?</h2>
+</div>
+</div>
+<span class="live-badge">
+<i>
+</i> live</span>
+</div>
+      <div class="calc-methods">
+<label>
+<input type="radio" name="calcMethod" value="time" checked>
+<span>Fass & Entleerzeit</span>
+</label>
+<label>
+<input type="radio" name="calcMethod" value="flow">
+<span>Durchfluss bekannt</span>
+</label>
+<label>
+<input type="radio" name="calcMethod" value="reverse">
+<span>m³/ha prüfen</span>
+</label>
+</div>
+      <div class="calc-layout">
+<div class="calc-inputs">
+        <div id="volumeInput" class="measure-field">
+<label for="volume">Fassvolumen</label>
+<div>
+<input id="volume" inputmode="decimal" value="18">
+<select id="volumeUnit" aria-label="Volumeneinheit">
+<option value="m3">m³</option>
+<option value="l">Liter</option>
+</select>
+</div>
+</div>
+        <div class="measure-field">
+<label for="width">Arbeitsbreite</label>
+<div>
+<input id="width" inputmode="decimal" value="12">
+<span>m</span>
+</div>
+</div>
+        <div id="timeInput" class="measure-field">
+<label for="emptyTime">Fass leer nach</label>
+<div>
+<input id="emptyTime" inputmode="decimal" value="6:00">
+<span>min</span>
+</div>
+</div>
+        <div id="flowInput" class="measure-field" hidden>
+<label for="flow">Durchfluss</label>
+<div>
+<input id="flow" inputmode="decimal" value="3">
+<select id="flowUnit" aria-label="Durchflusseinheit">
+<option value="m3">m³/min</option>
+<option value="l">l/min</option>
+</select>
+</div>
+</div>
+        <div id="speedInput" class="measure-field" hidden>
+<label for="actualSpeed">Geschwindigkeit</label>
+<div>
+<input id="actualSpeed" inputmode="decimal" value="7">
+<span>km/h</span>
+</div>
+</div>
+        <div class="measure-field">
+<label for="targetRate">Zielmenge</label>
+<div>
+<input id="targetRate" inputmode="decimal" value="25">
+<span>m³/ha</span>
+</div>
+</div>
+        <details class="advanced">
+<summary>Weitere Einstellungen <span>＋</span>
+</summary>
+<div>
+<label>Aktueller Fassinhalt<input id="currentVolume" inputmode="decimal" value="18">
+<small>m³</small>
+</label>
+<label>Feldwirkungsgrad<select id="efficiency">
+<option value="100">100 %</option>
+<option value="90">90 %</option>
+<option value="85">85 %</option>
+</select>
+</label>
+</div>
+</details>
+      </div>
+<div class="calc-results">
+        <div class="speed-result">
+<span id="mainResultLabel">Sollgeschwindigkeit</span>
+<b id="mainResult">6,0</b>
+<small id="mainResultUnit">km/h</small>
+<p id="mainResultSub">Für 25 m³/ha</p>
+</div>
+        <div id="practicalWarning" class="practical-warning" hidden>
+<b>Kombination nicht praktikabel</b>
+<p id="practicalText">
+</p>
+</div>
+        <div class="metric-grid">
+<div>
+<span>Durchfluss</span>
+<b id="flowResult">3,00 m³/min</b>
+</div>
+<div>
+<span>Fassreichweite</span>
+<b id="coverageResult">0,72 ha</b>
+</div>
+<div>
+<span>Strecke pro Fass</span>
+<b id="distanceResult">ca. 600 m</b>
+</div>
+<div>
+<span>Flächenleistung</span>
+<b id="capacityResult">7,20 ha/h</b>
+</div>
+</div>
+        <p id="comparison" class="comparison">
+</p>
+<p id="plausibility" class="plausibility">
+</p>
+        <details class="calculation">
+<summary>Berechnung anzeigen <span>＋</span>
+</summary>
+<div id="formulaDetails">
+</div>
+</details>
+        <div class="calc-actions">
+<button id="shareCalc" class="slurry-secondary" type="button">↗ Berechnung teilen</button>
+<button id="loadGps" class="slurry-primary" type="button">GPS vorbereiten <b>→</b>
+</button>
+</div>
+<p id="shareMessage" class="inline-message">
+</p>
+      </div>
+</div>
+    </section>
+
+    <section class="slurry-card gps-start" id="gps">
+<div>
+<span class="mini-label">GPS-AUSBRINGUNG</span>
+<h2>Dein Smartphone als Ausbringassistent.</h2>
+<p>Geschwindigkeit halten, aktuelle m³/ha prüfen und Restreichweite im Blick behalten. Smartphone-GPS ist kein RTK-Lenksystem.</p>
+</div>
+<div class="gps-facts">
+<span>
+<b id="gpsTargetPreview">6,0 km/h</b>Sollgeschwindigkeit</span>
+<span>
+<b id="gpsRatePreview">25 m³/ha</b>Zielmenge</span>
+<span>
+<b id="gpsRangePreview">600 m</b>Fassreichweite</span>
+</div>
+<button id="openPreflight" class="slurry-primary" type="button">GPS-Ausbringung starten <b>→</b>
+</button>
+<small class="privacy-note">⌖ Deine Standortdaten werden nur auf diesem Gerät verarbeitet.</small>
+</section>
+
+    <section class="slurry-card field-plan" id="field">
+<div class="section-title">
+<div>
+<span class="step">02</span>
+<div>
+<span class="mini-label">FELD PLANEN</span>
+<h2>Bedarf, Füllungen und Zeit.</h2>
+</div>
+</div>
+</div>
+<div class="field-plan-grid">
+<div class="plan-inputs">
+<div class="measure-field">
+<label>Feldname</label>
+<div>
+<input id="fieldName" value="Nordacker">
+</div>
+</div>
+<div class="measure-field">
+<label>Feldfläche</label>
+<div>
+<input id="fieldArea" inputmode="decimal" value="8,4">
+<span>ha</span>
+</div>
+</div>
+<div class="measure-field">
+<label>Gewünschte Menge</label>
+<div>
+<input id="fieldRate" inputmode="decimal" value="25">
+<span>m³/ha</span>
+</div>
+</div>
+<div class="measure-field">
+<label>Fassvolumen</label>
+<div>
+<input id="fieldVolume" inputmode="decimal" value="18">
+<span>m³</span>
+</div>
+</div>
+</div>
+<div class="plan-output">
+<span>Gesamtbedarf</span>
+<b id="fieldNeed">210 m³</b>
+<div>
+<strong id="fieldLoads">12 Fassfüllungen</strong>
+<small id="lastLoad">Letzte Füllung ca. 12 m³</small>
+</div>
+<p id="workTime">Theoretische Arbeitszeit: ca. 1 h 10 min</p>
+<p id="realTime">Mit Feldwirkungsgrad: ca. 1 h 18 min</p>
+</div>
+</div>
+</section>
+
+    <section class="slurry-card calibration">
+<div class="section-title">
+<div>
+<span class="step">03</span>
+<div>
+<span class="mini-label">DURCHFLUSS KALIBRIEREN</span>
+<h2>Aus echten Entleerzeiten lernen.</h2>
+</div>
+</div>
+</div>
+<div class="calibration-grid">
+<div>
+<div class="measure-field">
+<label>Fassinhalt</label>
+<div>
+<input id="calVolume" inputmode="decimal" value="18">
+<span>m³</span>
+</div>
+</div>
+<div class="measure-field">
+<label>Zeit bis leer</label>
+<div>
+<input id="calTime" inputmode="decimal" value="5:42">
+<span>min</span>
+</div>
+</div>
+<button id="saveCalibration" class="slurry-primary" type="button">Kalibrierung speichern <b>＋</b>
+</button>
+</div>
+<div class="calibration-result">
+<span>Durchschnittlicher Durchfluss</span>
+<b id="averageFlow">—</b>
+<div id="calibrationList" class="calibration-list">
+</div>
+</div>
+</div>
+</section>
+
+    <section class="slurry-card configs" id="configs">
+<div class="section-title">
+<div>
+<span class="step">04</span>
+<div>
+<span class="mini-label">MEINE KOMBINATIONEN</span>
+<h2>Fass & Ausbringgerät speichern.</h2>
+</div>
+</div>
+<span>nur auf diesem Gerät</span>
+</div>
+<div class="config-grid">
+<div>
+<div class="measure-field">
+<label>Fassname</label>
+<div>
+<input id="tankName" value="Kotte 18 m³">
+</div>
+</div>
+<div class="measure-field">
+<label>Volumen</label>
+<div>
+<input id="tankVolume" inputmode="decimal" value="18">
+<span>m³</span>
+</div>
+</div>
+<div class="measure-field">
+<label>Ausbringgerät</label>
+<div>
+<input id="equipmentName" value="Schleppschlauch">
+</div>
+</div>
+<div class="measure-field">
+<label>Arbeitsbreite</label>
+<div>
+<input id="equipmentWidth" inputmode="decimal" value="12">
+<span>m</span>
+</div>
+</div>
+<div class="measure-field">
+<label>Kalibrierter Durchfluss</label>
+<div>
+<input id="equipmentFlow" inputmode="decimal" value="3">
+<span>m³/min</span>
+</div>
+</div>
+<button id="saveConfig" class="slurry-primary" type="button">Kombination speichern <b>＋</b>
+</button>
+</div>
+<div>
+<h3>Gespeichert</h3>
+<div id="configList" class="config-list">
+</div>
+<h3>Ausbringungsprotokolle</h3>
+<div id="sessionList" class="config-list">
+</div>
+</div>
+</div>
+</section>
+
+    <section class="knowledge slurry-knowledge">
+<div class="knowledge-intro">
+<span class="eyebrow">
+<i>
+</i> Praxiswissen</span>
+<h2>Güllemenge und Geschwindigkeit berechnen</h2>
+<p>Durchfluss, Arbeitsbreite und Geschwindigkeit bestimmen gemeinsam, wie viele Kubikmeter je Hektar ausgebracht werden.</p>
+</div>
+<div class="article-grid">
+<article>
+<span>01</span>
+<h3>Welche Geschwindigkeit?</h3>
+<p>Durchfluss × 600 ÷ Zielmenge ÷ Arbeitsbreite. 3 m³/min, 25 m³/ha und 12 m ergeben 6,0 km/h.</p>
+</article>
+<article>
+<span>02</span>
+<h3>Wie weit reicht 18 m³?</h3>
+<p>18 m³ ÷ 25 m³/ha = 0,72 ha. Bei 12 m Arbeitsbreite entspricht das theoretisch etwa 600 Metern.</p>
+</article>
+<article>
+<span>03</span>
+<h3>m³/ha ausrechnen</h3>
+<p>Durchfluss × 600 ÷ Arbeitsbreite ÷ Geschwindigkeit ergibt die tatsächliche Ausbringmenge.</p>
+</article>
+<article>
+<span>04</span>
+<h3>Durchfluss kalibrieren</h3>
+<p>Fassvolumen ÷ Entleerzeit ergibt den mittleren Durchfluss. Mehrere Messungen machen die Schätzung belastbarer.</p>
+</article>
+</div>
+<div class="faq">
+<h2>Häufige Fragen</h2>
+<details>
+<summary>Wie berechnet man die Güllemenge pro Hektar?<span>＋</span>
+</summary>
+<p>Durchfluss in m³/min mal 600, geteilt durch Breite in Metern und Geschwindigkeit in km/h.</p>
+</details>
+<details>
+<summary>Wie viele Fassfüllungen brauche ich?<span>＋</span>
+</summary>
+<p>Feldfläche mal Zielmenge ergibt den Gesamtbedarf. Dieser wird durch das Fassvolumen geteilt und auf volle Fahrten aufgerundet.</p>
+</details>
+<details>
+<summary>Wie genau ist Smartphone-GPS?<span>＋</span>
+</summary>
+<p>Gut zur Geschwindigkeitskontrolle und groben Flächenschätzung, aber nicht zur zentimetergenauen Spurführung. Die App zeigt die gemeldete GPS-Genauigkeit.</p>
+</details>
+<details>
+<summary>Funktioniert der Rechner offline?<span>＋</span>
+</summary>
+<p>Ja. Nach dem ersten Laden funktioniert die installierte Farmtools-App offline.</p>
+</details>
+</div>
+</section>
+  </main>
+
+  <footer>
+<div class="footer-brand">
+<b>Farmtools</b>
+<p>Präzise Werkzeuge für praktische Landwirtschaft.</p>
+</div>
+<div>
+<b>Werkzeuge</b>
+<a href="../index.html">Fahrgassen</a>
+<a href="../abdrehrechner/index.html">Abdrehen</a>
+<a href="./index.html">Gülle & GPS</a>
+<a href="../spritzenrechner/index.html">Spritze</a>
+<a href="../hektarzaehler/index.html">GPS-Hektarzähler</a>
+<a href="../saatgutrechner/index.html">Saatgut-Rechner</a>
+<a href="../duengerstreuer/index.html">Düngerstreuer</a>
+<a href="../tools/index.html">Compliance-Tools</a>
+</div>
+<div>
+<b>Rechtliches</b>
+<a href="../impressum/index.html">Impressum</a>
+<a href="../datenschutz/index.html">Datenschutz</a>
+</div>
+<p class="disclaimer">Rechenwerte und GPS-Flächen sind Schätzungen. Prüfe Einstellungen und Durchfluss an Maschine und Betriebsanleitung. Smartphone-GPS ersetzt kein RTK-Lenksystem.</p>
+</footer>
+
+  <div id="preflight" class="overlay" hidden role="dialog" aria-modal="true">
+<div class="preflight-card">
+<button id="closePreflight" class="close-overlay" type="button">×</button>
+<span class="mini-label">NEUE AUSBRINGUNG</span>
+<h2>Bereit für den Fahrmodus?</h2>
+<div class="preflight-fields">
+<label>Feld<input id="sessionField" value="Nordacker">
+</label>
+<label>Fassinhalt<input id="sessionVolume" inputmode="decimal" value="18">
+<small>m³</small>
+</label>
+</div>
+<div class="preflight-summary">
+<p>
+<span>Arbeitsbreite</span>
+<b id="preWidth">12 m</b>
+</p>
+<p>
+<span>Ziel</span>
+<b id="preRate">25 m³/ha</b>
+</p>
+<p>
+<span>Durchfluss</span>
+<b id="preFlow">3 m³/min</b>
+</p>
+<p>
+<span>Soll</span>
+<b id="preSpeed">6,0 km/h</b>
+</p>
+</div>
+<fieldset>
+<legend>Toleranz</legend>
+<div class="tolerance-options">
+<label>
+<input type="radio" name="gpsTolerance" value="3">
+<span>±3 %</span>
+</label>
+<label>
+<input type="radio" name="gpsTolerance" value="5" checked>
+<span>±5 %</span>
+</label>
+<label>
+<input type="radio" name="gpsTolerance" value="10">
+<span>±10 %</span>
+</label>
+<label>
+<input type="radio" name="gpsTolerance" value="custom">
+<span>Eigene</span>
+</label>
+</div>
+<input id="customTolerance" inputmode="decimal" value="7" hidden aria-label="Eigene Toleranz in Prozent">
+</fieldset>
+<div class="preflight-options">
+<label>
+<input id="speechWarnings" type="checkbox"> Sprachwarnungen</label>
+<label>
+<input id="vibrationWarnings" type="checkbox" checked> Vibration</label>
+</div>
+<p class="privacy-note">⌖ Standortdaten bleiben ausschließlich auf diesem Gerät.</p>
+<button id="startGps" class="slurry-primary" type="button">Start <b>→</b>
+</button>
+<p id="gpsStartError" class="error-message">
+</p>
+</div>
+</div>
+
+  <div id="driveMode" class="slurry-drive" hidden role="dialog" aria-modal="true">
+<header>
+<span id="driveField">Nordacker</span>
+<span id="gpsQuality">GPS wird gesucht …</span>
+<button data-exit-fullscreen type="button">Vollbild aus</button>
+</header>
+<main>
+<div class="drive-target">
+<span>Zielmenge</span>
+<div>
+<button data-rate-change="-5" type="button">−5</button>
+<button data-rate-change="-1" type="button">−1</button>
+<b id="driveRate">25</b>
+<small>m³/ha</small>
+<button data-rate-change="1" type="button">+1</button>
+<button data-rate-change="5" type="button">+5</button>
+</div>
+</div>
+<div id="driveStatus" class="drive-status waiting">
+<span id="driveSymbol">⌖</span>
+<b id="driveSpeed">—</b>
+<small>km/h</small>
+<p>SOLL <strong id="driveTarget">6,0</strong>
+</p>
+<h2 id="driveInstruction">GPS-SIGNAL SUCHEN</h2>
+<div class="speed-gauge">
+<i id="gaugePointer">
+</i>
+</div>
+<em id="targetRange">Zielbereich 5,7–6,3 km/h</em>
+</div>
+<div class="drive-metrics">
+<div>
+<span>Aktuell</span>
+<b id="liveRate">—</b>
+<small>m³/ha</small>
+</div>
+<div>
+<span>Bearbeitet</span>
+<b id="coveredArea">ca. 0,00</b>
+<small>ha geschätzt</small>
+</div>
+<div class="rest">
+<span>Rest im Fass</span>
+<b id="remainingVolume">18,0 m³</b>
+<small id="remainingCoverage">≈ 0,72 ha · ≈ 600 m</small>
+<em id="remainingTime">—</em>
+</div>
+</div>
+<div class="drive-controls">
+<button id="pauseDrive" type="button">Pause</button>
+<button id="stopDrive" type="button">Beenden</button>
+</div>
+<p class="drive-note">Fläche und Restreichweite sind Näherungen. Wenden und Überlappungen können abweichen.</p>
+</main>
+<div id="turnPrompt" class="turn-prompt" hidden>
+<b>Wendemanöver erkannt</b>
+<p>Ausbringung pausieren?</p>
+<div>
+<button id="rejectTurn" type="button">Nein</button>
+<button id="acceptTurn" type="button">Ja</button>
+</div>
+</div>
+</div>
+
+  <div id="sessionResult" class="overlay" hidden role="dialog" aria-modal="true">
+<div class="preflight-card result-card">
+<button id="closeResult" class="close-overlay" type="button">×</button>
+<span class="mini-label">AUSBRINGUNG ABGESCHLOSSEN</span>
+<h2 id="resultField">Nordacker</h2>
+<div id="resultSummary" class="preflight-summary">
+</div>
+<p id="resultAccuracy" class="privacy-note">
+</p>
+<div class="result-actions">
+<button id="saveSession" class="slurry-primary" type="button">Protokoll speichern <b>＋</b>
+</button>
+<button id="shareSession" class="slurry-secondary" type="button">↗ Teilen</button>
+</div>
+<p id="resultMessage" class="inline-message">
+</p>
+</div>
+</div>
+  <script src="../farmtools-ui.js"></script>
+  <script src="logic.js">
+</script>
+<script src="guelle.js" defer>
+</script>
+</body>
+</html>

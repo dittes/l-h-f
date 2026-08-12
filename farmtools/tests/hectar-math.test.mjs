@@ -1,0 +1,24 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import '../hektarzaehler/logic.js';
+const M=globalThis.HectareMath;
+const near=(actual,expected,precision=1e-2)=>assert.ok(Math.abs(actual-expected)<precision,`${actual} ≉ ${expected}`);
+test('distance times one metre is one hectare',()=>near(M.areaFromDistance(10000,1),1));
+test('5000 m at 6 m is 3 ha',()=>near(M.areaFromDistance(5000,6),3));
+test('6 m at 8 km/h is 4.8 ha/h',()=>near(M.capacity(6,8),4.8));
+test('three metres need 3333.33 m per ha',()=>near(M.distancePerHa(3),3333.333,.01));
+test('twelve metres need 833.33 m per ha',()=>near(M.distancePerHa(12),833.333,.01));
+test('20 ha at 4.8 ha/h takes 4.1667 hours',()=>near(M.timeForArea(20,4.8),4.166667,.0001));
+test('haversine supports known short distances',()=>near(M.haversine(52,13,52.0008983,13),99.9,1));
+test('identical coordinates have zero distance',()=>near(M.haversine(52,13,52,13),0));
+test('unrealistic GPS jump is rejected',()=>assert.equal(M.validateGpsPoint({lat:52,lon:13,accuracy:4,timestamp:0},{lat:52.01,lon:13.02,accuracy:4,timestamp:1000}).reason,'jump'));
+test('paused positions add no distance',()=>assert.equal(M.validateGpsPoint({lat:52,lon:13,accuracy:4,timestamp:0},{lat:52.001,lon:13,accuracy:4,timestamp:10000},true).distance,0));
+test('German decimal input parses',()=>assert.equal(M.parseNumber('3,5'),3.5));
+test('effective capacity respects 85 percent',()=>near(M.effectiveCapacity(6,8,85),4.08));
+test('stop confirmation is layered above driving mode',async()=>{
+  const css=await readFile(new URL('../hektarzaehler/hektar.css',import.meta.url),'utf8');
+  const confirmZ=Number(css.match(/\.confirm-overlay\{[^}]*z-index:(\d+)/)?.[1]);
+  const driveZ=Number(css.match(/\.hectar-drive,\.measure-mode\{[^}]*z-index:(\d+)/)?.[1]);
+  assert.ok(confirmZ>driveZ,'The stop confirmation must remain actionable above driving mode.');
+});

@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173f2a">
+<title>Saatgut-Rechner – Reichweite und Saatgutbedarf berechnen</title>
+<meta name="description" content="Kostenloser Saatgut-Reichweitenrechner für Landwirte. Berechne, für wie viele Hektar dein Saatgut reicht, wie viel Saatgut du brauchst und wann der Tank leer ist.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Saatgut-Reichweitenrechner – Farmtools">
+<meta property="og:description" content="Sieh während der Aussaat sofort, wie weit dein Saatgut noch reicht.">
+<meta property="og:image" content="https://farmtools-fahrgassenrechner.openai176656.chatgpt.site/og.png">
+<link rel="manifest" href="../manifest.json">
+<link rel="icon" href="../icon.svg">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="saatgut.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Wie berechnet man den Saatgutbedarf?","acceptedAnswer":{"@type":"Answer","text":"Feldfläche mal Aussaatstärke ergibt die benötigte Saatgutmenge."}},{"@type":"Question","name":"Wie weit reichen 500 kg Saatgut?","acceptedAnswer":{"@type":"Answer","text":"Die Menge wird durch die Aussaatstärke in kg/ha geteilt."}},{"@type":"Question","name":"Wie berechnet man Saatgut aus TKG?","acceptedAnswer":{"@type":"Answer","text":"Zielkörner je Quadratmeter mal TKG, korrigiert um die Keimfähigkeit, ergeben eine Aussaatstärke in kg/ha."}},{"@type":"Question","name":"Funktioniert der Saatgut-Rechner offline?","acceptedAnswer":{"@type":"Answer","text":"Ja. Nach dem ersten Laden funktioniert Farmtools offline; Daten werden lokal verarbeitet."}}]}</script>
+</head>
+<body>
+<header class="site-header">
+<a class="brand" href="../index.html">
+<span class="brand-mark">F</span>
+<span>
+<b>Farmtools</b>
+<small>Werkzeuge für den Acker</small>
+</span>
+</a>
+<nav class="tool-nav" aria-label="Werkzeuge">
+<a href="../index.html">Fahrgassen</a>
+<a href="../abdrehrechner/index.html">Abdrehen</a>
+<a href="../guellerechner/index.html">Gülle &amp; GPS</a>
+<a href="../spritzenrechner/index.html">Spritze</a>
+<a href="../hektarzaehler/index.html">GPS-Hektar</a>
+<a class="active" href="./index.html">Saatgut</a>
+<a href="../duengerstreuer/index.html">Streuer</a>
+<a href="../tools/index.html">Compliance</a>
+</nav>
+<div class="header-actions">
+<span class="tool-count">Werkzeug 06</span>
+<button id="themeToggle" class="icon-button" type="button" aria-label="Darstellung wechseln">◐</button>
+</div>
+</header>
+<main>
+<section class="seed-hero">
+<div>
+<div class="eyebrow">
+<span>
+</span> Lokal · ohne Anmeldung · offlinefähig</div>
+<h1>Saatgut-<span>Reichweite</span>
+</h1>
+<p>Sieh während der Aussaat sofort, wie weit dein Saatgut noch reicht.</p>
+</div>
+<div class="tank-preview">
+<span>BERECHNETER REST</span>
+<b>368</b>
+<small>kg</small>
+<i>noch ca. 2,04 ha</i>
+</div>
+</section>
+<section class="seed-launch">
+<article>
+<span class="mini-label">LIVE-AUSSAAT</span>
+<h2>Tankanzeige starten</h2>
+<p>Restmenge, Reichweite und Nachfüllzeit live aus GPS‑Arbeitsfläche berechnen.</p>
+<button id="openLive" class="seed-primary" type="button">AUSSAAT STARTEN <b>→</b>
+</button>
+</article>
+<article>
+<span class="mini-label">OHNE GPS</span>
+<h2>Reichweite sofort prüfen</h2>
+<p>Tankmenge und Aussaatstärke genügen für eine schnelle, nachvollziehbare Planung.</p>
+<a href="#range" class="seed-secondary">REICHWEITE BERECHNEN <b>↓</b>
+</a>
+</article>
+</section>
+<nav class="seed-nav">
+<a href="#range">Reichweite</a>
+<a href="#planner">Feld planen</a>
+<a href="#tkg">TKG-Rechner</a>
+<a href="#history">Historie</a>
+</nav>
+<section id="recovery" class="seed-recovery" hidden>
+</section>
+<section id="range" class="seed-panel">
+<div class="section-heading">
+<div>
+<span class="step">01</span>
+<div>
+<span class="mini-label">REICHWEITENRECHNER</span>
+<h2>Wie weit reicht der Tank?</h2>
+</div>
+</div>
+<span>ohne GPS</span>
+</div>
+<div class="range-grid">
+<div class="seed-fields">
+<label>Saatgut im Tank<input id="tankKg" inputmode="decimal" value="620">
+<small>kg</small>
+</label>
+<label>Aussaatstärke<input id="seedRate" inputmode="decimal" value="180">
+<small>kg/ha</small>
+</label>
+<label>Arbeitsbreite<input id="seedWidth" inputmode="decimal" value="3">
+<small>m</small>
+</label>
+<label>Geschwindigkeit<input id="seedSpeed" inputmode="decimal" value="8">
+<small>km/h</small>
+</label>
+</div>
+<div class="range-result">
+<span>REICHWEITE</span>
+<b id="rangeHa">3,44</b>
+<small>ha</small>
+<div>
+<p>
+<span>Arbeitsstrecke</span>
+<strong id="rangeKm">ca. 11,5 km</strong>
+</p>
+<p>
+<span>Bis Tank leer</span>
+<strong id="rangeTime">ca. 1 h 26 min</strong>
+</p>
+<p>
+<span>Verbrauch</span>
+<strong id="rangeUse">ca. 432 kg/h</strong>
+</p>
+<p>
+<span>Pro Kilometer</span>
+<strong id="rangePerKm">ca. 54 kg/km</strong>
+</p>
+</div>
+</div>
+</div>
+</section>
+<section id="planner" class="seed-panel">
+<div class="section-heading">
+<div>
+<span class="step">02</span>
+<div>
+<span class="mini-label">FELD PLANEN</span>
+<h2>Saatgutbedarf &amp; Gebinde</h2>
+</div>
+</div>
+</div>
+<div class="planner-grid">
+<div class="seed-fields">
+<label>Feldfläche<input id="planArea" inputmode="decimal" value="8,4">
+<small>ha</small>
+</label>
+<label>Aussaatstärke<input id="planRate" inputmode="decimal" value="180">
+<small>kg/ha</small>
+</label>
+<label>Reserve<input id="planReserve" inputmode="decimal" value="3">
+<small>%</small>
+</label>
+<label>Gebindegröße<input id="bagSize" inputmode="decimal" value="500">
+<small>kg</small>
+</label>
+</div>
+<div class="plan-result">
+<span>MIT RESERVE BEREITSTELLEN</span>
+<b id="planNeed">1.557</b>
+<small>kg</small>
+<p id="planBags">4 × 500-kg-Big-Bags · 443 kg Überschuss</p>
+<div class="field-add">
+<input id="planFieldName" placeholder="Feld zur Tagesplanung">
+<button id="addPlanField" type="button">＋</button>
+</div>
+<div id="planList" class="plan-list">
+</div>
+</div>
+</div>
+</section>
+<section id="tkg" class="seed-panel tkg-panel">
+<div class="section-heading">
+<div>
+<span class="step">03</span>
+<div>
+<span class="mini-label">AUSSAATSTÄRKE</span>
+<h2>TKG-Rechner</h2>
+</div>
+</div>
+<button id="useTkgRate" class="minor-button" type="button">Als Rate übernehmen</button>
+</div>
+<div class="tkg-grid">
+<div class="seed-fields">
+<label>Zielkörner<input id="tkgKernels" inputmode="decimal" value="350">
+<small>/m²</small>
+</label>
+<label>TKG<input id="tkgValue" inputmode="decimal" value="45">
+<small>g</small>
+</label>
+<label>Keimfähigkeit<input id="tkgViability" inputmode="decimal" value="95">
+<small>%</small>
+</label>
+<label>Feldaufgang (optional)<input id="tkgEmergence" inputmode="decimal" value="100">
+<small>%</small>
+</label>
+</div>
+<div class="tkg-result">
+<span>RECHNERISCHE AUSSAATSTÄRKE</span>
+<b id="tkgResult">165,8</b>
+<small>kg/ha</small>
+<p>Nur eine Rechenhilfe. Die agronomisch passende Aussaatstärke bleibt eine betriebliche Entscheidung.</p>
+</div>
+</div>
+</section>
+<section id="history" class="seed-panel">
+<div class="section-heading">
+<div>
+<span class="step">04</span>
+<div>
+<span class="mini-label">AUSSAAT-SESSIONS</span>
+<h2>Historie</h2>
+</div>
+</div>
+<button id="csvExport" class="minor-button" type="button">CSV exportieren</button>
+</div>
+<div id="seedStats" class="seed-stats">
+</div>
+<div id="sessionList" class="seed-session-list">
+</div>
+<div class="backup-row">
+<button id="backupExport" class="minor-button" type="button">Backup exportieren</button>
+<label class="minor-button">Backup importieren<input id="backupImport" type="file" accept="application/json" hidden>
+</label>
+<button id="demoStart" class="minor-button" type="button">Desktop-Demo</button>
+</div>
+</section>
+<section class="knowledge seed-knowledge">
+<div class="knowledge-intro">
+<span class="eyebrow">
+<i>
+</i> Praxiswissen</span>
+<h2>Wie weit reicht mein Saatgut?</h2>
+<p>Tankmenge ÷ Aussaatstärke ergibt die Reichweite in Hektar. Mit Arbeitsbreite und Geschwindigkeit wird daraus eine Arbeitsstrecke und eine ungefähre Zeit bis zum Nachfüllen.</p>
+</div>
+<div class="article-grid">
+<article>
+<span>01</span>
+<h3>Saatgutbedarf berechnen</h3>
+<p>Feldfläche × Aussaatstärke. Bei 8,4 ha und 180 kg/ha werden 1.512 kg benötigt.</p>
+</article>
+<article>
+<span>02</span>
+<h3>Tankreichweite</h3>
+<p>620 kg ÷ 180 kg/ha ergeben rund 3,44 ha Reichweite.</p>
+</article>
+<article>
+<span>03</span>
+<h3>kg/ha aus TKG</h3>
+<p>Zielkörner je m² und Tausendkornmasse werden um die Keimfähigkeit korrigiert.</p>
+</article>
+<article>
+<span>04</span>
+<h3>GPS als Rechenbasis</h3>
+<p>Die Restmenge ist eine berechnete Schätzung, keine Tankwaage. Kalibrierung hilft bei Dosierabweichungen.</p>
+</article>
+</div>
+<div class="faq">
+<h2>Häufige Fragen</h2>
+<details>
+<summary>Wie viel Saatgut brauche ich pro Hektar?<span>＋</span>
+</summary>
+<p>Das hängt von Kultur, Sorte und Bestandesziel ab. Der Rechner verwendet deine eingegebene Aussaatstärke.</p>
+</details>
+<details>
+<summary>Kann ich mein Smartphone als Restmengenanzeige nutzen?<span>＋</span>
+</summary>
+<p>Ja, für eine berechnete Schätzung aus GPS-Fläche und Aussaatstärke. Es ersetzt keine Tankwaage.</p>
+</details>
+<details>
+<summary>Wie genau ist die GPS-Berechnung?<span>＋</span>
+</summary>
+<p>Sie dient der groben Arbeitsfläche. GPS-Ungenauigkeit, Schlupf und Dosierabweichungen können den Restwert beeinflussen.</p>
+</details>
+</div>
+</section>
+</main>
+<footer>
+<div class="footer-brand">
+<b>Farmtools</b>
+<p>Präzise Werkzeuge für praktische Landwirtschaft.</p>
+</div>
+<div>
+<b>Werkzeuge</b>
+<a href="../index.html">Fahrgassen</a>
+<a href="../abdrehrechner/index.html">Abdrehen</a>
+<a href="../guellerechner/index.html">Gülle &amp; GPS</a>
+<a href="../spritzenrechner/index.html">Spritze</a>
+<a href="../hektarzaehler/index.html">GPS-Hektarzähler</a>
+<a href="./index.html">Saatgut-Rechner</a>
+<a href="../duengerstreuer/index.html">Düngerstreuer</a>
+<a href="../tools/index.html">Compliance-Tools</a>
+</div>
+<div>
+<b>Rechtliches</b>
+<a href="../impressum/index.html">Impressum</a>
+<a href="../datenschutz/index.html">Datenschutz</a>
+</div>
+<p class="disclaimer">Die Restmenge wird aus bearbeiteter GPS-Fläche und eingestellter Aussaatstärke berechnet. Tatsächliche Dosierabweichungen, Schlupf und GPS-Ungenauigkeiten können zu Abweichungen führen.</p>
+</footer>
+<div id="liveOverlay" class="seed-overlay" hidden role="dialog" aria-modal="true">
+<form id="liveForm" class="seed-sheet">
+<button class="close" data-close="liveOverlay" type="button">×</button>
+<span class="mini-label">LIVE-AUSSAAT</span>
+<h2>Tankanzeige vorbereiten</h2>
+<label>Startmenge<input id="liveSeed" inputmode="decimal" value="800" required>
+<small>kg</small>
+</label>
+<label>Aussaatstärke<input id="liveRate" inputmode="decimal" value="180" required>
+<small>kg/ha</small>
+</label>
+<label>Arbeitsbreite<input id="liveWidth" inputmode="decimal" value="3" required>
+<small>m</small>
+</label>
+<label>Feldname (optional)<input id="liveField" placeholder="Nordacker">
+</label>
+<label>Bekannte Feldfläche (optional)<input id="liveArea" inputmode="decimal" placeholder="8,4">
+<small>ha</small>
+</label>
+<label>Saatgut / Sorte (optional)<input id="liveSeedName" placeholder="Winterweizen">
+</label>
+<label class="check">
+<input id="liveFullscreen" type="checkbox"> Vollbild im Fahrmodus</label>
+<button class="seed-primary" type="submit">AUSSAAT STARTEN <b>⌖</b>
+</button>
+<p>Standort- und Arbeitsdaten bleiben ausschließlich auf diesem Gerät.</p>
+<p id="liveError" class="error-text">
+</p>
+</form>
+</div>
+<div id="refillOverlay" class="seed-overlay" hidden role="dialog" aria-modal="true">
+<div class="seed-sheet">
+<button class="close" data-close="refillOverlay" type="button">×</button>
+<span class="mini-label">NACHFÜLLEN</span>
+<h2>Wie viel wurde eingefüllt?</h2>
+<div class="refill-modes">
+<label>
+<input type="radio" name="refillMode" value="add" checked>
+<span>Hinzugefügt</span>
+</label>
+<label>
+<input type="radio" name="refillMode" value="total">
+<span>Tank jetzt insgesamt</span>
+</label>
+</div>
+<label>Menge<input id="refillAmount" inputmode="decimal" value="500">
+<small>kg</small>
+</label>
+<div class="quick-bags">
+<button data-bag="25" type="button">+25</button>
+<button data-bag="50" type="button">+50</button>
+<button data-bag="500" type="button">+500</button>
+<button data-bag="600" type="button">+600</button>
+<button data-bag="1000" type="button">+1.000</button>
+</div>
+<button id="saveRefill" class="seed-primary" type="button">NACHFÜLLUNG SPEICHERN <b>✓</b>
+</button>
+</div>
+</div>
+<div id="driveMode" class="seed-drive" hidden>
+<header>
+<span id="driveField">AUSSAAT</span>
+<button id="driveFullscreen" type="button">Vollbild</button>
+<button data-exit-fullscreen type="button">Vollbild aus</button>
+<button id="stopSeed" type="button">Beenden</button>
+</header>
+<main>
+<div id="driveWarning" class="drive-warning" hidden>
+</div>
+<span>BERECHNETER REST</span>
+<div class="seed-rest">
+<b id="driveRest">800</b>
+<small>kg</small>
+</div>
+<div class="drive-main-values">
+<div>
+<b id="driveHa">4,44 ha</b>
+<span>noch erreichbar</span>
+</div>
+<div>
+<b id="driveTime">—</b>
+<span>bis Tank leer</span>
+</div>
+<div>
+<b id="driveKm">14,8 km</b>
+<span>Arbeitsstrecke</span>
+</div>
+</div>
+<div id="fieldCheck" class="field-check" hidden>
+</div>
+<div class="tank-bar">
+<i id="tankBar">
+</i>
+<span id="tankInfo">berechneter Rest</span>
+</div>
+<div class="drive-metrics">
+<div>
+<span>Tempo</span>
+<b id="driveSpeed">0,0 km/h</b>
+</div>
+<div>
+<span>Fläche</span>
+<b id="driveArea">0,00 ha</b>
+</div>
+<div>
+<span>Verbraucht</span>
+<b id="driveUsed">0 kg</b>
+</div>
+<div>
+<span>GPS</span>
+<b id="driveGps">wartet</b>
+</div>
+</div>
+<div class="drive-actions">
+<button id="pauseSeed" type="button">PAUSE</button>
+<button id="openRefill" type="button">NACHGEFÜLLT</button>
+</div>
+<p id="driveMessage">GPS wird nach deiner Freigabe gestartet.</p>
+</main>
+</div>
+<div id="stopOverlay" class="confirm-overlay" hidden>
+<div>
+<h2>Aussaat beenden?</h2>
+<p>Der Arbeitsgang wird lokal in der Historie gespeichert.</p>
+<button id="cancelStop" class="minor-button" type="button">Weiter säen</button>
+<button id="confirmStop" class="seed-primary" type="button">Beenden <b>✓</b>
+</button>
+</div>
+</div>
+<script src="../farmtools-ui.js"></script>
+<script src="logic.js">
+</script>
+<script src="saatgut.js" defer>
+</script>
+</body>
+</html>

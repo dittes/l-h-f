@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173f2a">
+<title>GPS Hektarzähler – Fläche mit dem Smartphone messen</title>
+<meta name="description" content="Kostenloser GPS-Hektarzähler für Landwirte. Bearbeitete Fläche, Strecke, Geschwindigkeit und ha/h direkt mit dem Smartphone messen.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="GPS-Hektarzähler – Farmtools">
+<meta property="og:description" content="Fläche, Strecke und Flächenleistung direkt mit dem Smartphone messen.">
+<meta property="og:image" content="https://farmtools-fahrgassenrechner.openai176656.chatgpt.site/og.png">
+<link rel="manifest" href="../manifest.json">
+<link rel="icon" href="../icon.svg">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="hektar.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Wie berechnet man bearbeitete Hektar?","acceptedAnswer":{"@type":"Answer","text":"Als Schätzung aus Arbeitsstrecke mal Arbeitsbreite, geteilt durch 10.000."}},{"@type":"Question","name":"Wie genau ist Smartphone-GPS?","acceptedAnswer":{"@type":"Answer","text":"Es eignet sich für grobe Arbeitsflächen und Leistung, ersetzt aber kein RTK-System."}},{"@type":"Question","name":"Funktioniert der GPS-Hektarzähler offline?","acceptedAnswer":{"@type":"Answer","text":"Nach dem ersten Laden funktioniert die App offline; Standortdaten werden lokal verarbeitet."}},{"@type":"Question","name":"Kann ich ein Feld mit GPS vermessen?","acceptedAnswer":{"@type":"Answer","text":"Ja, die Außengrenze kann als lokale GPS-Näherung erfasst und als Polygonfläche berechnet werden."}}]}</script>
+</head>
+<body>
+<header class="site-header">
+<a class="brand" href="../index.html">
+<span class="brand-mark">F</span>
+<span>
+<b>Farmtools</b>
+<small>Werkzeuge für den Acker</small>
+</span>
+</a>
+<nav class="tool-nav" aria-label="Werkzeuge">
+<a href="../index.html">Fahrgassen</a>
+<a href="../abdrehrechner/index.html">Abdrehen</a>
+<a href="../guellerechner/index.html">Gülle &amp; GPS</a>
+<a href="../spritzenrechner/index.html">Spritze</a>
+<a class="active" href="./index.html">GPS-Hektar</a>
+<a href="../saatgutrechner/index.html">Saatgut</a>
+<a href="../duengerstreuer/index.html">Streuer</a>
+<a href="../tools/index.html">Compliance</a>
+</nav>
+<div class="header-actions">
+<span class="tool-count">Werkzeug 05</span>
+<button id="themeToggle" class="icon-button" type="button" aria-label="Darstellung wechseln">◐</button>
+</div>
+</header>
+<main>
+<section class="hectar-hero">
+<div>
+<div class="eyebrow">
+<span>
+</span> Lokal · ohne Anmeldung · offlinefähig</div>
+<h1>GPS-<span>Hektarzähler</span>
+</h1>
+<p>Fläche, Strecke und Flächenleistung direkt mit dem Smartphone messen.</p>
+</div>
+<div class="hero-terminal">
+<span>GESCHÄTZTE FLÄCHE</span>
+<b>4,72</b>
+<small>ha</small>
+<i>GPS ±4 m</i>
+</div>
+</section>
+<section class="start-grid">
+<article class="start-card work-card">
+<span class="mini-label">ARBEITSMODUS</span>
+<h2>Arbeitsgang starten</h2>
+<p>Arbeitsbreite wählen, Feld optional benennen und losfahren.</p>
+<button id="openWork" class="hectar-primary" type="button">ARBEIT STARTEN <b>→</b>
+</button>
+</article>
+<article class="start-card measure-card">
+<span class="mini-label">FELDGRENZE</span>
+<h2>Feld vermessen</h2>
+<p>Außengrenze ablaufen oder umfahren. Die GPS-Fläche bleibt eine Näherung.</p>
+<button id="openMeasure" class="hectar-secondary" type="button">FELD VERMESSEN <b>⌖</b>
+</button>
+</article>
+</section>
+<section class="tool-strip">
+<a href="#quick">Schnellrechner <b>→</b>
+</a>
+<a href="#implements">Meine Maschinen <b>→</b>
+</a>
+<a href="#fields">Meine Felder <b>→</b>
+</a>
+<a href="#history">Historie <b>→</b>
+</a>
+</section>
+<section id="recovery" class="recovery" hidden>
+</section>
+<section id="quick" class="hectar-panel calculator">
+<div class="section-heading">
+<div>
+<span class="step">01</span>
+<div>
+<span class="mini-label">SCHNELLRECHNER</span>
+<h2>Flächenleistung planen</h2>
+</div>
+</div>
+<span>ohne GPS</span>
+</div>
+<div class="calculator-grid">
+<div class="quick-fields">
+<label>Arbeitsbreite<input id="quickWidth" inputmode="decimal" value="6">
+<small>m</small>
+</label>
+<label>Geschwindigkeit<input id="quickSpeed" inputmode="decimal" value="8">
+<small>km/h</small>
+</label>
+<label>Feldwirkungsgrad<input id="quickEfficiency" inputmode="decimal" value="85">
+<small>%</small>
+</label>
+<label>Gefahrene Strecke<input id="quickDistance" inputmode="decimal" value="25">
+<small>km</small>
+</label>
+</div>
+<div class="quick-result">
+<span>Realistische Leistung</span>
+<b id="effectiveCapacity">4,08</b>
+<small>ha/h bei 85 %</small>
+<div>
+<p>Theoretisch <strong id="theoreticalCapacity">4,80 ha/h</strong>
+</p>
+<p>20 ha in <strong id="time20">ca. 4 h 10 min</strong>
+</p>
+<p>25 km ergeben <strong id="distanceArea">15,00 ha</strong>
+</p>
+<p>Für 1 ha: <strong id="perHa">1.667 m</strong>
+</p>
+</div>
+</div>
+</div>
+</section>
+<section id="implements" class="hectar-panel management">
+<div class="section-heading">
+<div>
+<span class="step">02</span>
+<div>
+<span class="mini-label">LOKAL GESPEICHERT</span>
+<h2>Meine Maschinen</h2>
+</div>
+</div>
+</div>
+<div class="management-grid">
+<form id="implementForm" class="record-form">
+<label>Name<input id="implementName" required placeholder="z. B. Amazone Catros">
+</label>
+<label>Kategorie<select id="implementCategory">
+<option>Säen</option>
+<option>Bodenbearbeitung</option>
+<option>Düngen</option>
+<option>Spritzen</option>
+<option>Mähen</option>
+<option>Sonstige</option>
+</select>
+</label>
+<label>Arbeitsbreite<input id="implementWidth" inputmode="decimal" value="6" required>
+<small>m</small>
+</label>
+<label>Traktor (optional)<input id="implementTractor" placeholder="z. B. 6155R">
+</label>
+<button class="hectar-primary" type="submit">Gerät speichern <b>＋</b>
+</button>
+</form>
+<div id="implementList" class="record-list">
+</div>
+</div>
+</section>
+<section id="fields" class="hectar-panel management">
+<div class="section-heading">
+<div>
+<span class="step">03</span>
+<div>
+<span class="mini-label">LOKAL GESPEICHERT</span>
+<h2>Meine Felder</h2>
+</div>
+</div>
+</div>
+<div class="management-grid">
+<form id="fieldForm" class="record-form">
+<label>Feldname<input id="fieldName" required placeholder="z. B. Nordacker">
+</label>
+<label>Bekannte Fläche (optional)<input id="fieldArea" inputmode="decimal" placeholder="8,42">
+<small>ha</small>
+</label>
+<label class="full">Notiz<textarea id="fieldNote" placeholder="freiwillige Notiz">
+</textarea>
+</label>
+<button class="hectar-primary" type="submit">Feld speichern <b>＋</b>
+</button>
+</form>
+<div id="fieldList" class="record-list">
+</div>
+</div>
+</section>
+<section id="history" class="hectar-panel history">
+<div class="section-heading">
+<div>
+<span class="step">04</span>
+<div>
+<span class="mini-label">ARBEITSGÄNGE</span>
+<h2>Historie</h2>
+</div>
+</div>
+<button id="csvExport" class="minor-button" type="button">CSV exportieren</button>
+</div>
+<div id="stats" class="stats">
+</div>
+<div id="sessionList" class="session-list">
+</div>
+<div class="backup-actions">
+<button id="backupExport" class="minor-button" type="button">Backup exportieren</button>
+<label class="minor-button">Backup importieren<input id="backupImport" type="file" accept="application/json" hidden>
+</label>
+<button id="demoStart" class="minor-button demo" type="button">Desktop-Demo starten</button>
+</div>
+</section>
+<section class="knowledge hectare-knowledge">
+<div class="knowledge-intro">
+<span class="eyebrow">
+<i>
+</i> Praxiswissen</span>
+<h2>Hektar mit GPS messen</h2>
+<p>Der Zähler verbindet die gefahrene Arbeitsstrecke mit deiner Arbeitsbreite. Er eignet sich für Arbeitsfortschritt, Zeit und eine grobe Flächenermittlung – nicht für RTK-Spurführung.</p>
+</div>
+<div class="article-grid">
+<article>
+<span>01</span>
+<h3>Wie funktioniert ein GPS-Hektarzähler?</h3>
+<p>Arbeitsstrecke × Arbeitsbreite ÷ 10.000 ergibt die geschätzte bearbeitete Fläche in Hektar.</p>
+</article>
+<article>
+<span>02</span>
+<h3>Flächenleistung berechnen</h3>
+<p>Arbeitsbreite × km/h ÷ 10. Ein 6-m-Gerät bei 8 km/h schafft theoretisch 4,8 ha/h.</p>
+</article>
+<article>
+<span>03</span>
+<h3>Strecke pro Hektar</h3>
+<p>10.000 ÷ Arbeitsbreite. Bei 6 m sind das rund 1.667 m je Hektar.</p>
+</article>
+<article>
+<span>04</span>
+<h3>Smartphone statt Terminal?</h3>
+<p>Für grobe Arbeitsflächen ja. Überlappungen, Wendemanöver und Smartphone-GPS begrenzen die Genauigkeit.</p>
+</article>
+</div>
+<div class="faq">
+<h2>Häufige Fragen</h2>
+<details>
+<summary>Wie berechnet man bearbeitete Hektar?<span>＋</span>
+</summary>
+<p>Als geschätzte Fläche aus Arbeitsstrecke und Arbeitsbreite.</p>
+</details>
+<details>
+<summary>Kann ich mit dem Smartphone Hektar messen?<span>＋</span>
+</summary>
+<p>Ja, für eine sinnvolle Näherung. Die App filtert offensichtliche GPS-Ausreißer, ersetzt aber kein RTK-System.</p>
+</details>
+<details>
+<summary>Werden meine GPS-Daten übertragen?<span>＋</span>
+</summary>
+<p>Nein. Standortdaten und gespeicherte Arbeiten bleiben ausschließlich lokal auf deinem Gerät.</p>
+</details>
+<details>
+<summary>Funktioniert das Tool offline?<span>＋</span>
+</summary>
+<p>Nach dem ersten Laden funktioniert der Hektarzähler offline, sofern dein Browser Positionsdaten bereitstellt.</p>
+</details>
+</div>
+</section>
+</main>
+<footer>
+<div class="footer-brand">
+<b>Farmtools</b>
+<p>Präzise Werkzeuge für praktische Landwirtschaft.</p>
+</div>
+<div>
+<b>Werkzeuge</b>
+<a href="../index.html">Fahrgassen</a>
+<a href="../abdrehrechner/index.html">Abdrehen</a>
+<a href="../guellerechner/index.html">Gülle &amp; GPS</a>
+<a href="../spritzenrechner/index.html">Spritze</a>
+<a href="./index.html">GPS-Hektarzähler</a>
+<a href="../saatgutrechner/index.html">Saatgut-Rechner</a>
+<a href="../duengerstreuer/index.html">Düngerstreuer</a>
+<a href="../tools/index.html">Compliance-Tools</a>
+</div>
+<div>
+<b>Rechtliches</b>
+<a href="../impressum/index.html">Impressum</a>
+<a href="../datenschutz/index.html">Datenschutz</a>
+</div>
+<p class="disclaimer">GPS-Arbeitsfläche und Feldvermessung sind Schätzwerte. Smartphone-GPS ersetzt kein RTK-System, keine Spurführung und keine präzise Teilbreitenschaltung.</p>
+</footer>
+<div id="workOverlay" class="hectar-overlay" hidden role="dialog" aria-modal="true">
+<form id="workForm" class="setup-sheet">
+<button class="close" data-close="workOverlay" type="button">×</button>
+<span class="mini-label">NEUER ARBEITSGANG</span>
+<h2>In drei Schritten starten</h2>
+<label>Arbeitsbreite<div class="width-line">
+<input id="workWidth" inputmode="decimal" value="3" required>
+<small>m</small>
+</div>
+</label>
+<div class="width-presets">
+<button type="button" data-width="2.5">2,5 m</button>
+<button type="button" data-width="3">3 m</button>
+<button type="button" data-width="4">4 m</button>
+<button type="button" data-width="6">6 m</button>
+<button type="button" data-width="9">9 m</button>
+<button type="button" data-width="12">12 m</button>
+</div>
+<label>Gespeichertes Gerät (optional)<select id="workImplement">
+<option value="">Kein Gerät auswählen</option>
+</select>
+</label>
+<label>Arbeitsgang<select id="workType">
+<option>Säen</option>
+<option>Bodenbearbeitung</option>
+<option>Düngen</option>
+<option>Spritzen</option>
+<option>Mähen</option>
+<option>Sonstige</option>
+</select>
+</label>
+<label>Feld (optional)<select id="workField">
+<option value="">Feldname eingeben oder leer lassen</option>
+</select>
+</label>
+<label>Oder Feldname<input id="workFieldName" placeholder="Nordacker">
+</label>
+<label class="check">
+<input id="fullScreen" type="checkbox"> Fahrmodus im Vollbild verwenden</label>
+<button class="hectar-primary" type="submit">GPS STARTEN <b>⌖</b>
+</button>
+<p>Standortdaten werden ausschließlich lokal verarbeitet. GPS kann den Akku stärker belasten.</p>
+<p id="workError" class="form-error">
+</p>
+</form>
+</div>
+<div id="measureOverlay" class="hectar-overlay" hidden role="dialog" aria-modal="true">
+<div class="setup-sheet">
+<button class="close" data-close="measureOverlay" type="button">×</button>
+<span class="mini-label">FELDGRENZE</span>
+<h2>Feld vermessen</h2>
+<label>Feldname<input id="measureName" placeholder="z. B. Hofstück">
+</label>
+<p>Umfahre oder umlaufe die Außengrenze. Punkte werden lokal und mit GPS-Filter gesammelt.</p>
+<button id="startMeasurement" class="hectar-primary" type="button">VERMESSUNG STARTEN <b>⌖</b>
+</button>
+<p id="measureError" class="form-error">
+</p>
+</div>
+</div>
+<div id="driveMode" class="hectar-drive" hidden>
+<header>
+<span id="driveField">ARBEITSGANG</span>
+<button id="driveFullscreen" type="button">Vollbild</button>
+<button data-exit-fullscreen type="button">Vollbild aus</button>
+<button id="stopWork" type="button">Beenden</button>
+</header>
+<main>
+<div id="drivePaused" class="pause-state" hidden>PAUSIERT</div>
+<span>GESCHÄTZTE BEARBEITETE FLÄCHE</span>
+<div class="area">
+<b id="driveArea">0,00</b>
+<small>ha</small>
+</div>
+<div class="drive-metrics">
+<div>
+<span>Geschwindigkeit</span>
+<b id="driveSpeed">0,0 km/h</b>
+</div>
+<div>
+<span>Aktuell</span>
+<b id="driveCapacity">0,00 ha/h</b>
+</div>
+<div>
+<span>Ø Leistung</span>
+<b id="driveAverage">0,00 ha/h</b>
+</div>
+<div>
+<span>Aktive Zeit</span>
+<b id="driveTime">0 min</b>
+</div>
+</div>
+<div id="progressBlock" class="progress-block" hidden>
+<div>
+<span id="progressLabel">
+</span>
+<b id="progressPercent">
+</b>
+</div>
+<i>
+<em id="progressBar">
+</em>
+</i>
+<p id="remainingText">
+</p>
+</div>
+<div class="drive-meta">
+<span id="driveWidth">Arbeitsbreite 3,00 m</span>
+<span id="driveGps">GPS wartet</span>
+<span id="driveDistance">0,00 km</span>
+</div>
+<button id="pauseWork" class="pause-button" type="button">PAUSE</button>
+<p id="driveMessage">GPS wird nach deiner Freigabe gestartet.</p>
+</main>
+</div>
+<div id="measureMode" class="measure-mode" hidden>
+<header>
+<span>FELDGRENZE VERMESSEN</span>
+<button id="stopMeasurement" type="button">VERMESSUNG BEENDEN</button>
+</header>
+<main>
+<canvas id="pathCanvas" width="640" height="360">
+</canvas>
+<div class="measure-numbers">
+<div>
+<span>Punkte</span>
+<b id="measurePoints">0</b>
+</div>
+<div>
+<span>Umfang</span>
+<b id="measurePerimeter">0 m</b>
+</div>
+<div>
+<span>GPS</span>
+<b id="measureGps">wartet</b>
+</div>
+</div>
+<p id="measureStatus">Die Grenze ablaufen oder umfahren. Schlechte GPS-Punkte werden verworfen.</p>
+</main>
+</div>
+<div id="confirmOverlay" class="confirm-overlay" hidden>
+<div>
+<h2>Arbeitsgang beenden?</h2>
+<p>Die bisherige Arbeitsfläche wird lokal in der Historie gespeichert.</p>
+<button id="cancelStop" class="minor-button" type="button">Weiterfahren</button>
+<button id="confirmStop" class="hectar-primary" type="button">Beenden <b>✓</b>
+</button>
+</div>
+</div>
+<script src="../farmtools-ui.js"></script>
+<script src="logic.js">
+</script>
+<script src="hektar.js" defer>
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;root.SpreaderMath=api})(typeof globalThis!=='undefined'?globalThis:this,function(){
+  const parseNumber=value=>{const n=Number(String(value??'').trim().replace(/\s/g,'').replace(',','.'));return Number.isFinite(n)?n:NaN};
+  const calculateMassFlow=(rate,width,speed)=>rate*width*speed/600;
+  const calculateApplicationRate=(flow,width,speed)=>flow*600/(width*speed);
+  const calculateRequiredSpeed=(flow,width,rate)=>flow*600/(rate*width);
+  const calculateTimedTestWeight=(flow,seconds)=>flow*seconds/60;
+  const calculateDistanceTestWeight=(rate,width,meters)=>rate*width*meters/10000;
+  const calculateDeviation=(actual,target)=>(actual-target)/target*100;
+  const calculateCorrectionFactor=(target,actual)=>target/actual;
+  const calculateCoverageHa=(mass,rate)=>mass/rate;
+  const calculateRemainingDistance=(ha,width)=>ha*10000/width;
+  const calculateRemainingTime=(meters,speed)=>meters/1000/speed*60;
+  const calculateFieldRequirement=(area,rate)=>area*rate;
+  const calculateBagRequirement=(need,size)=>Math.ceil(need/size);
+  const calculateReserve=(need,percent)=>need*(1+percent/100);
+  const calculateFertilizerCost=(rate,pricePerTonne)=>rate*pricePerTonne/1000;
+  const calculateFieldCapacity=(width,speed,effectiveness=100)=>width*speed/10*effectiveness/100;
+  const calculateSegmentedUsage=(area,segments)=>segments.reduce((sum,segment,index)=>{const next=segments[index+1]?.startAreaHa??area;return sum+Math.max(0,Math.min(area,next)-segment.startAreaHa)*segment.rateKgHa},0);
+  const calculateActualRate=(used,area)=>used/area;
+  const R=6371008.8;
+  const haversineDistance=(a,b,c,d)=>{const lat1=typeof a==='object'?a.lat:a,lon1=typeof a==='object'?a.lon:b,lat2=typeof a==='object'?b.lat:c,lon2=typeof a==='object'?b.lon:d,r=Math.PI/180,dl=(lat2-lat1)*r,dx=(lon2-lon1)*r,x=Math.sin(dl/2)**2+Math.cos(lat1*r)*Math.cos(lat2*r)*Math.sin(dx/2)**2;return 2*R*Math.asin(Math.min(1,Math.sqrt(x)))};
+  const smoothSpeed=values=>{const valid=values.filter(Number.isFinite).slice(-5);return valid.length?valid.reduce((sum,value)=>sum+value,0)/valid.length:0};
+  const validateGpsPoint=(previous,next,paused=false)=>{if(paused)return{accepted:false,reason:'paused',distance:0,speed:0};if(!previous)return{accepted:false,reason:'first',distance:0,speed:0};if((next.accuracy??0)>30)return{accepted:false,reason:'accuracy',distance:0,speed:0};const seconds=(next.timestamp-previous.timestamp)/1000,distance=haversineDistance(previous,next);if(!(seconds>0))return{accepted:false,reason:'time',distance:0,speed:0};const speed=distance/seconds*3.6;if(speed>100)return{accepted:false,reason:'jump',distance:0,speed};if(speed<1&&distance<=Math.max(2,(next.accuracy||0)*.6))return{accepted:false,reason:'stationary',distance:0,speed};return{accepted:true,reason:'ok',distance,speed};};
+  return{parseNumber,calculateMassFlow,calculateApplicationRate,calculateRequiredSpeed,calculateTimedTestWeight,calculateDistanceTestWeight,calculateDeviation,calculateCorrectionFactor,calculateCoverageHa,calculateRemainingDistance,calculateRemainingTime,calculateFieldRequirement,calculateBagRequirement,calculateReserve,calculateFertilizerCost,calculateFieldCapacity,calculateSegmentedUsage,calculateActualRate,haversineDistance,validateGpsPoint,smoothSpeed};
+});

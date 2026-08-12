@@ -1,0 +1,17 @@
+import test from 'node:test';import assert from 'node:assert/strict';import '../saatgutrechner/logic.js';const M=globalThis.SeedMath;const near=(a,b,p=.01)=>assert.ok(Math.abs(a-b)<p,`${a} ≉ ${b}`);
+test('620 kg covers 3.444 ha at 180 kg/ha',()=>near(M.coverage(620,180),3.444444,.00001));
+test('coverage converts to working distance',()=>near(M.remainingDistance(3.444444,3),11481.48,.1));
+test('distance and speed calculate remaining time',()=>near(M.remainingTime(11481.48,8),1.435185,.0001));
+test('area produces usage and calculated rest',()=>{near(M.seedUsage(2.4,180),432);near(M.remainingSeed(800,432),368)});
+test('remaining seed covers remaining hectares',()=>near(M.coverage(368,180),2.044444,.00001));
+test('field seed requirement',()=>near(M.fieldRequirement(8.4,180),1512));
+test('reserve is added correctly',()=>near(M.reserve(1512,3),1557.36));
+test('big bags are rounded up',()=>assert.equal(M.bags(1557.36,500),4));
+test('rate segments retain historical rates',()=>near(M.segmentedUsage(5,[{startAreaHa:0,rateKgHa:180},{startAreaHa:3,rateKgHa:165}]),870));
+test('calibration factor',()=>near(M.calibration(760,720),1.055555,.00001));
+test('calibrated rate',()=>near(180*M.calibration(760,720),190,.01));
+test('single seed coverage',()=>near(M.singleCoverage(400000,80000),5));
+test('single seed units',()=>assert.equal(M.singleUnits(20,80000,50000),32));
+test('paused GPS point never adds work',()=>assert.equal(M.validateGpsPoint({lat:52,lon:13,accuracy:4,timestamp:0},{lat:52.001,lon:13,accuracy:4,timestamp:10000},true).distance,0));
+test('unrealistic GPS jump is rejected',()=>assert.equal(M.validateGpsPoint({lat:52,lon:13,accuracy:4,timestamp:0},{lat:52.01,lon:13.02,accuracy:4,timestamp:1000}).reason,'jump'));
+test('rate changes do not affect earlier area',()=>near(M.segmentedUsage(4,[{startAreaHa:0,rateKgHa:180},{startAreaHa:3,rateKgHa:165}]),705));

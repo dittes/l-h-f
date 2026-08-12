@@ -1,0 +1,15 @@
+{
+  "name":"Farmtools – Rechner für den Acker",
+  "short_name":"Farmtools",
+  "description":"Präzise Farmtools für Fahrgassen, Aussaat, Dünger, Spritze und GPS direkt am Feld.",
+  "start_url":"./index.html",
+  "scope":"./",
+  "display":"standalone",
+  "background_color":"#f2f1eb",
+  "theme_color":"#173f2a",
+  "lang":"de-DE",
+  "icons":[
+    {"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ],
+  "categories":["productivity","utilities"]
+}

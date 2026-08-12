@@ -1,0 +1,139 @@
+.hectar-hero{max-width:1180px;margin:auto;padding:72px 20px 48px;display:flex;justify-content:space-between;gap:32px;align-items:center}
+.hectar-hero h1{font:500 clamp(55px,10vw,108px)/.87 Georgia,serif;letter-spacing:-.07em;margin:20px 0}
+.hectar-hero h1 span{display:block;color:var(--green);font-style:italic}
+.hectar-hero p{color:var(--muted);font-size:20px;max-width:540px}
+.hero-terminal{width:270px;padding:30px;border-radius:23px;background:#153a27;color:#fff;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero-terminal:before{content:'';position:absolute;inset:0;background:linear-gradient(130deg,transparent 45%,#dff06b16)}
+.hero-terminal span,.hero-terminal b,.hero-terminal small,.hero-terminal i{display:block;position:relative}
+.hero-terminal span{font-size:10px;letter-spacing:.14em;color:#b7cbbf}
+.hero-terminal b{font:500 76px/.9 Georgia,serif;color:var(--lime);margin-top:12px}
+.hero-terminal small{font-size:17px}
+.hero-terminal i{margin-top:20px;font-size:11px;color:#b7cbbf;font-style:normal}
+.start-grid,.tool-strip,.hectar-panel{max-width:1180px;margin-inline:auto}
+.start-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+.start-card{padding:32px;border-radius:22px;background:var(--card);box-shadow:var(--shadow)}
+.start-card h2{font:500 34px Georgia,serif;margin:8px 0}
+.start-card p{color:var(--muted);max-width:470px}
+.work-card{background:var(--green);color:#fff}
+.work-card .mini-label,.work-card p{color:#c0d1c5}
+.hectar-primary,.hectar-secondary,.minor-button{border-radius:11px;min-height:56px;padding:0 17px;font-weight:850;cursor:pointer}
+.hectar-primary{border:0;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.hectar-primary b{color:var(--lime);font-size:21px}
+.work-card .hectar-primary{background:#fff;color:#173f2a;width:min(100%,350px);margin-top:25px}
+.hectar-secondary,.minor-button{border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.measure-card .hectar-secondary{width:min(100%,350px);margin-top:25px;display:flex;justify-content:space-between;align-items:center}
+.tool-strip{margin-top:16px;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.tool-strip a{padding:17px;text-decoration:none;color:var(--ink);font-weight:750;border-right:1px solid var(--line);display:flex;justify-content:space-between}
+.tool-strip a b{color:var(--green)}
+.hectar-panel{padding:36px;margin-top:70px;background:var(--card);border-radius:22px;box-shadow:var(--shadow)}
+.hectar-panel .section-heading>div>div{display:block}
+.hectar-panel .section-heading h2{margin:3px 0;font:500 30px Georgia,serif}
+.calculator-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.quick-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px;align-content:start}
+.quick-fields label,.record-form label,.setup-sheet label{position:relative;border:1px solid var(--line);border-radius:11px;padding:10px 13px;color:var(--muted);font-size:10px;font-weight:800}
+.quick-fields input,.record-form input,.record-form select,.record-form textarea,.setup-sheet input,.setup-sheet select{width:100%;border:0;outline:0;background:transparent;color:var(--ink);font-size:22px;font-weight:800}
+.quick-fields small,.record-form small{position:absolute;right:12px;bottom:13px}
+.quick-result{background:#153a27;color:#fff;padding:27px;border-radius:17px;text-align:center}
+.quick-result>span{font-size:10px;letter-spacing:.14em;color:#b7cbbf}
+.quick-result>b{display:block;font:500 72px/.9 Georgia,serif;color:var(--lime);margin:12px 0}
+.quick-result>small{color:#b7cbbf}
+.quick-result>div{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:20px;text-align:left}
+.quick-result p{margin:0;padding:11px;background:#204c35;font-size:11px;color:#c5d5ca}
+.quick-result strong{display:block;color:#fff;font-size:14px;margin-top:3px}
+.management-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.record-form{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
+.record-form .full,.record-form button{grid-column:1/-1}
+.record-form textarea{resize:vertical;min-height:62px;font-size:15px}
+.record-list,.session-list{display:grid;gap:8px}
+.record-item,.session-item{padding:13px;background:var(--paper);border-radius:11px;display:grid;grid-template-columns:1fr auto;gap:8px}
+.record-item b,.record-item small,.session-item b,.session-item small{display:block}
+.record-item small,.session-item small{color:var(--muted)}
+.record-item button,.session-item button{min-height:38px;border:1px solid var(--line);background:var(--card);border-radius:8px;color:var(--ink);cursor:pointer}
+.record-item .actions,.session-actions{display:flex;gap:5px}
+.recovery{max-width:1180px;margin:18px auto 0;padding:18px 22px;background:#fff2d8;border:1px solid #e7cf9d;border-radius:15px}
+.recovery b,.recovery span{display:block}
+.recovery span{color:#74551f;font-size:13px}
+.recovery button{margin:8px 6px 0 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px}
+.stats>div{padding:15px;background:var(--paper);border-radius:10px}
+.stats span,.stats b{display:block}
+.stats span{font-size:10px;color:var(--muted);text-transform:uppercase}
+.stats b{font-size:21px}
+.session-item{grid-template-columns:1fr auto auto}
+.session-item .session-actions{grid-column:2/-1}
+.backup-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.demo{margin-left:auto}
+.hectar-overlay{position:fixed;inset:0;z-index:100;background:#07150edb;backdrop-filter:blur(7px);padding:20px;overflow:auto}.confirm-overlay{position:fixed;inset:0;z-index:130;background:#07150edb;backdrop-filter:blur(7px);padding:20px;overflow:auto}
+.setup-sheet,.confirm-overlay>div{max-width:560px;margin:5vh auto;background:var(--card);padding:30px;border-radius:20px;position:relative;color:var(--ink)}
+.setup-sheet h2,.confirm-overlay h2{font:500 37px Georgia,serif;margin:8px 0 22px}
+.setup-sheet label{display:block;margin-top:9px}
+.setup-sheet .check{border:0;padding:8px 0;display:flex;align-items:center;gap:8px}
+.setup-sheet .check input{width:20px;height:20px}
+.setup-sheet .hectar-primary{width:100%;margin-top:14px}
+.setup-sheet>p{font-size:12px;color:var(--muted)}
+.close{position:absolute;right:16px;top:16px;width:42px;height:42px;border-radius:50%;background:var(--paper);border:1px solid var(--line);font-size:24px}
+.width-line{display:flex;align-items:baseline}
+.width-line small{font-size:14px}
+.width-presets{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.width-presets button{min-height:38px;border:1px solid var(--line);border-radius:8px;background:var(--paper);font-weight:750;cursor:pointer}
+.form-error{color:var(--red)!important;min-height:18px}
+.hectar-drive,.measure-mode{position:fixed;inset:0;z-index:120;background:#0b2116;color:#fff;padding:env(safe-area-inset-top) 20px env(safe-area-inset-bottom);overflow:auto}
+.hectar-drive header,.measure-mode header{height:62px;display:flex;align-items:center;justify-content:flex-end;gap:8px;color:#bbcec1;font-size:11px;letter-spacing:.12em}
+.hectar-drive header span,.measure-mode header span{margin-right:auto}
+.hectar-drive header button,.measure-mode header button{min-height:44px;border:1px solid #466253;background:transparent;color:#fff;border-radius:9px;padding:0 13px;font-weight:800}
+.hectar-drive main{max-width:720px;margin:auto;text-align:center}
+.hectar-drive main>span{font-size:11px;letter-spacing:.17em;color:#bbcec1}
+.area{margin:10px 0 22px}
+.area b{font:500 clamp(88px,19vw,150px)/.82 Georgia,serif;color:var(--lime);letter-spacing:-.065em}
+.area small{font:500 27px Georgia,serif}
+.drive-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.drive-metrics div{padding:16px 9px;background:#173a27;border-radius:13px}
+.drive-metrics span,.drive-metrics b{display:block}
+.drive-metrics span{font-size:9px;color:#b7cbbf;text-transform:uppercase}
+.drive-metrics b{font:500 24px Georgia,serif;margin-top:5px}
+.drive-meta{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;color:#b7cbbf;font-size:12px;margin:22px 0}
+.pause-button{width:100%;min-height:72px;border:0;border-radius:14px;background:#fff;color:#183a28;font-size:19px;font-weight:900}
+.hectar-drive main>p{color:#b7cbbf;font-size:12px}
+.pause-state{background:#dff06b;color:#173020;padding:7px;border-radius:8px;font-weight:900;margin-bottom:10px}
+.progress-block{text-align:left;padding:14px;background:#173a27;border-radius:12px}
+.progress-block>div{display:flex;justify-content:space-between}
+.progress-block i{display:block;height:8px;background:#315943;border-radius:6px;margin:8px 0}
+.progress-block em{display:block;height:100%;background:var(--lime);border-radius:6px}
+.progress-block p{margin:0;color:#b7cbbf;font-size:12px}
+.measure-mode main{max-width:720px;margin:auto}
+.measure-mode canvas{display:block;width:100%;height:min(48vh,420px);background:#153724;border-radius:16px;border:1px solid #416151}
+.measure-numbers{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:8px}
+.measure-numbers>div{padding:13px;background:#173a27;border-radius:10px;text-align:center}
+.measure-numbers span,.measure-numbers b{display:block}
+.measure-numbers span{font-size:10px;color:#b7cbbf}
+.measure-numbers b{font:500 25px Georgia,serif}
+.measure-mode p{font-size:12px;color:#b7cbbf}
+.confirm-overlay>div{margin-top:30vh}
+.confirm-overlay .hectar-primary{display:inline-flex;margin-left:8px}
+.hectar-panel,.start-card{animation:rise-in .45s ease both}
+@media(max-width:800px){.hectar-hero{padding:53px 20px 35px}
+.hero-terminal{display:none}
+.start-grid{margin-inline:12px;grid-template-columns:1fr}
+.tool-strip{margin-inline:12px;grid-template-columns:1fr 1fr}
+.tool-strip a:nth-child(2n){border-right:0}
+.hectar-panel{margin:55px 12px 0;padding:24px 18px}
+.calculator-grid,.management-grid{grid-template-columns:1fr}
+.quick-result{order:-1}
+.recovery{margin-inline:12px}
+.drive-metrics{grid-template-columns:1fr 1fr}
+.drive-metrics b{font-size:22px}
+.stats{grid-template-columns:1fr}
+.demo{margin-left:0}
+}
+@media(max-width:480px){.quick-fields,.record-form{grid-template-columns:1fr}
+.quick-result>div{grid-template-columns:1fr}
+.session-item{grid-template-columns:1fr auto}
+.session-item .session-actions{grid-column:1/-1}
+.hectar-drive{padding-inline:14px}
+.area b{font-size:87px}
+.drive-metrics div{padding:13px 6px}
+.drive-metrics b{font-size:20px}
+.measure-numbers{grid-template-columns:1fr}
+.tool-strip a{font-size:12px;padding:13px}
+.setup-sheet{padding:27px 20px}
+}

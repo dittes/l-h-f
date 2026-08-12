@@ -1,0 +1,16 @@
+{
+  "name": "farmtools-fahrgassenrechner",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "dev": "python3 -m http.server 4173",
+    "build": "node scripts/build-static.mjs",
+    "start": "python3 -m http.server 4173",
+    "test": "node --test tests/guelle-math.test.mjs tests/spray-math.test.mjs tests/hectar-math.test.mjs tests/seed-math.test.mjs tests/compliance-math.test.mjs tests/spreader-math.test.mjs && npm run build",
+    "lint": "node --check app.js"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

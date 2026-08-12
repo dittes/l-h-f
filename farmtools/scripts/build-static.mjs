@@ -1,0 +1,18 @@
+import {mkdir,readFile,writeFile,cp,rm} from 'node:fs/promises';
+
+const root=new URL('../',import.meta.url),dist=new URL('../dist/',import.meta.url);
+await rm(dist,{recursive:true,force:true});
+await mkdir(new URL('server/',dist),{recursive:true});
+await mkdir(new URL('static/',dist),{recursive:true});
+const names=['index.html','styles.css','farmtools-ui.js','app.js','manifest.json','service-worker.js','icon.svg','og.png','hero-acker.jpg','fahrgassenrechner/index.html','compliance/compliance.css','compliance/logic.js','tools/index.html','duengen-heute/index.html','duengen-heute/check.js','duengebedarf/index.html','duengebedarf/need.js','pflanzenschutz-check/index.html','pflanzenschutz-check/check.js','abdrehrechner/index.html','abdrehrechner/abdreh.css','abdrehrechner/abdreh.js','guellerechner/index.html','guellerechner/guelle.css','guellerechner/logic.js','guellerechner/guelle.js','spritzenrechner/index.html','spritzenrechner/spritze.css','spritzenrechner/logic.js','spritzenrechner/spritze.js','hektarzaehler/index.html','hektarzaehler/hektar.css','hektarzaehler/logic.js','hektarzaehler/hektar.js','hektarzaehler/hektar-preview.png','saatgutrechner/index.html','saatgutrechner/saatgut.css','saatgutrechner/logic.js','saatgutrechner/saatgut.js','duengerstreuer/index.html','duengerstreuer/duengerstreuer.css','duengerstreuer/logic.js','duengerstreuer/duengerstreuer.js','impressum/index.html','datenschutz/index.html'];
+names.push('hero-spritze.jpg','landing.css');
+const files={};
+for(const name of names){const raw=await readFile(new URL(name,root));files['/'+name]=/\.(png|jpg)$/.test(name)?{base64:raw.toString('base64')}:raw.toString('utf8');await mkdir(new URL('static/'+name.replace(/[^/]+$/,''),dist),{recursive:true});await cp(new URL(name,root),new URL('static/'+name,dist));}
+files['/']=files['/index.html'];
+files['/fahrgassenrechner/']=files['/fahrgassenrechner/index.html'];
+files['/duengerstreuer/']=files['/duengerstreuer/index.html'];
+files['/tools/']=files['/tools/index.html'];files['/duengen-heute/']=files['/duengen-heute/index.html'];files['/duengebedarf/']=files['/duengebedarf/index.html'];files['/pflanzenschutz-check/']=files['/pflanzenschutz-check/index.html'];files['/abdrehrechner/']=files['/abdrehrechner/index.html'];files['/guellerechner/']=files['/guellerechner/index.html'];files['/spritzenrechner/']=files['/spritzenrechner/index.html'];files['/hektarzaehler/']=files['/hektarzaehler/index.html'];files['/saatgutrechner/']=files['/saatgutrechner/index.html'];files['/impressum/']=files['/impressum/index.html'];files['/datenschutz/']=files['/datenschutz/index.html'];
+const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/manifest+json; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg'};
+const worker=`const files=${JSON.stringify(files)};const types=${JSON.stringify(types)};export default {async fetch(request){const url=new URL(request.url);const key=url.pathname==='/'?'/':url.pathname;const value=files[key];if(value===undefined)return new Response('Nicht gefunden',{status:404});const ext=key.slice(key.lastIndexOf('.'));const body=value.base64?Uint8Array.from(atob(value.base64),c=>c.charCodeAt(0)):value;return new Response(body,{headers:{'content-type':types[ext]||'text/html; charset=utf-8','cache-control':ext==='.html'?'no-cache':'public, max-age=86400','x-content-type-options':'nosniff','referrer-policy':'strict-origin-when-cross-origin'}})}};`;
+await writeFile(new URL('server/index.js',dist),worker);
+console.log('Static Farmtools app built.');
