@@ -60,5 +60,5 @@
   function loadQuery(){const q=new URLSearchParams(location.search);if(!q.has('seed'))return false;setInputs({seed:parse(q.get('seed')),sprayer:parse(q.get('sprayer')),rows:parse(q.get('rows')),track:parse(q.get('track')),tyre:parse(q.get('tyre')),tracks:parse(q.get('tracks')||2)});return true}
   if(localStorage.getItem('farmtools-theme')==='dark'||(!localStorage.getItem('farmtools-theme')&&matchMedia('(prefers-color-scheme:dark)').matches))document.body.classList.add('dark');
   if(!loadQuery()){try{const current=JSON.parse(localStorage.getItem('farmtools-current'));if(current)setInputs(current);else calculate()}catch{calculate()}}renderSaved();
-  if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(()=>{}));
+  if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('../service-worker.js').catch(()=>{}));
 })();

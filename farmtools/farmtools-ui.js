@@ -3,6 +3,8 @@
 
   const KEY = 'farmtools-theme';
   const themeColor = document.querySelector('meta[name="theme-color"]');
+  const uiScript = document.currentScript || [...document.scripts].find(script => /(?:^|\/)farmtools-ui\.js(?:[?#]|$)/.test(script.src));
+  const appBaseUrl = new URL('./', uiScript?.src || window.location.origin + '/');
   const navigationGroups = [
     { label: 'Berechnen', links: [
       ['/fahrgassenrechner/', 'Fahrgassen'], ['/abdrehrechner/', 'Abdrehen'], ['/duengerstreuer/', 'Streuer'], ['/spritzenrechner/', 'Spritze']
@@ -64,7 +66,7 @@
 
   function isCurrentPath(href) {
     const path = window.location.pathname.replace(/index\.html$/, '').replace(/\/$/, '') || '/';
-    const target = href.replace(/\/$/, '') || '/';
+    const target = new URL(href.replace(/^\//, ''), appBaseUrl).pathname.replace(/\/$/, '') || '/';
     return path === target;
   }
 
@@ -95,7 +97,7 @@
         menu.setAttribute('aria-label', `${group.label} – Werkzeuge`);
         group.links.forEach(([href, label]) => {
           const link = document.createElement('a');
-          link.href = href;
+          link.href = new URL(href.replace(/^\//, ''), appBaseUrl).href;
           link.textContent = label;
           if (isCurrentPath(href)) {
             link.className = 'active';
@@ -136,7 +138,7 @@
   });
 
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-    window.addEventListener('load', () => navigator.serviceWorker.register('/service-worker.js').catch(() => {}));
+    window.addEventListener('load', () => navigator.serviceWorker.register(new URL('service-worker.js', appBaseUrl).pathname).catch(() => {}));
   }
 
   window.FarmtoolsUI = { getTheme: readTheme, setTheme, exitFullscreen: () => document.exitFullscreen?.() };
