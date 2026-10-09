@@ -2,169 +2,210 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BODENATLAS — Globales & deutsches Boden-Monitoring</title>
-<meta name="description" content="Interaktives Dashboard für Bodendegradation, Bodenkohlenstoff und landwirtschaftliche Bodenkennwerte — weltweit und für Deutschland, in 2D-Karte und 3D-Globus. Live-Daten von ISRIC SoilGrids, BGR, Thünen-Institut, NASA und EEA.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05080c">
+<title>BODENATLAS v2 — Soil Intelligence Console</title>
+<meta name="description" content="Bodenatlas v2: über 100 live Boden-, Wasser-, Klima- und Agrarebenen weltweit und für Deutschland, eigene Felder zeichnen oder importieren, Feldbericht mit Bodenkennwerten, Bodenschätzung und Wetter. Deutsch und Englisch, mobilfähig, ohne API-Schlüssel.">
 
-<!-- Verbindungen zu den Kacheldiensten vorab aufbauen: spart pro Host
-     DNS-Auflösung, TCP- und TLS-Handshake beim ersten Kachelabruf -->
-<link rel="preconnect" href="https://basemaps.cartocdn.com" crossorigin>
+<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
-<link rel="preconnect" href="https://services.bgr.de" crossorigin>
 <link rel="preconnect" href="https://maps.isric.org" crossorigin>
+<link rel="preconnect" href="https://services.bgr.de" crossorigin>
 <link rel="dns-prefetch" href="https://atlas.thuenen.de">
 <link rel="dns-prefetch" href="https://gibs.earthdata.nasa.gov">
-<link rel="dns-prefetch" href="https://nominatim.openstreetmap.org">
+<link rel="dns-prefetch" href="https://s3.amazonaws.com">
 
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="assets/css/atlas.css?v=6">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.css">
+<link rel="stylesheet" href="assets/css/app.css?v=2.3.1">
 </head>
 <body>
 
 <div id="boot">
   <div class="ring"></div>
-  <div class="t" id="bootText">Bodenatlas wird initialisiert</div>
+  <div class="t" id="bootText">Bodenatlas</div>
 </div>
 
-<div id="app" data-view="2d">
+<div id="app" data-mobile-panel="map">
 
-  <!-- ======================================================= Kopfzeile -->
+  <!-- ============================================================ Kopfzeile -->
   <header class="topbar">
     <div class="brand">
       <span class="mark"></span>
-      <h1>Bodenatlas</h1>
-      <span class="sub" data-i18n="tagline">Soil Intelligence Console</span>
+      <h1><span data-i18n="brand">Bodenatlas</span> <span class="ver">v2</span></h1>
+      <span class="sub" data-i18n="tagline"></span>
     </div>
 
-    <div class="scope-switch" id="scopeSwitch">
-      <button data-scope="welt" aria-pressed="false" data-i18n="scopeWelt">Welt</button>
-      <button data-scope="de" aria-pressed="true" data-i18n="scopeDe">Deutschland</button>
-    </div>
-
-    <div class="scope-switch" id="viewSwitch">
-      <button data-view="2d" aria-pressed="true" data-i18n="view2d">Karte</button>
-      <button data-view="globe" aria-pressed="false" data-i18n="viewGlobe">Globus</button>
+    <div class="seg" id="scopeSwitch">
+      <button data-scope="welt" aria-pressed="false" data-i18n="scopeWelt"></button>
+      <button data-scope="de" aria-pressed="true" data-i18n="scopeDe"></button>
     </div>
 
     <div class="place-search">
-      <input type="search" id="placeSearch" autocomplete="off"
-             data-i18n-ph="placeSearch" placeholder="Ort suchen · Stadt, Region, Land">
+      <input type="search" id="placeSearch" autocomplete="off" enterkeyhint="search" data-i18n-ph="placeSearch">
       <div class="place-results" id="placeResults" data-open="false"></div>
     </div>
 
     <span class="topbar-spacer"></span>
 
     <div class="top-tools">
-      <button class="btn rail-toggle" id="tglLeft" data-i18n="btnLayers">Layer</button>
+      <div class="seg" id="projSwitch" data-i18n-title="titleProjection">
+        <button data-proj="mercator" aria-pressed="true" data-i18n="viewFlat"></button>
+        <button data-proj="globe" aria-pressed="false" data-i18n="viewGlobe"></button>
+      </div>
+      <button class="btn" id="btnTerrain" aria-pressed="false" data-i18n-title="titleTerrain">
+        <span class="ico">▲</span><span class="lbl" data-i18n="terrain"></span></button>
       <label class="select-wrap">
-        <span data-i18n="btnBase">Basis</span>
+        <span class="lbl" data-i18n="base"></span>
         <select id="basemapSelect"></select>
       </label>
-      <button class="btn icon" id="btnLabels" aria-pressed="true" data-i18n-title="titleLabels">
-        <span class="ico">Aa</span><span class="lbl" data-i18n="btnLabels">Namen</span></button>
-      <button class="btn icon" id="btnInspect" aria-pressed="true" data-i18n-title="titleInspect">
-        <span class="ico">◎</span><span class="lbl" data-i18n="btnInspect">Abfrage</span></button>
-      <button class="btn icon" id="btnCache" data-i18n-title="titleCache">
-        <span class="ico">▣</span><span class="lbl" data-i18n="btnCache">Cache</span> <span id="cacheCount">0</span></button>
-      <button class="btn icon" id="btnReset" data-i18n-title="titleReset">
-        <span class="ico">⟲</span><span class="lbl" data-i18n="btnReset">Reset</span></button>
-      <div class="lang-picker" id="langPicker">
-        <button class="lang-current" id="langCurrent" aria-haspopup="listbox" aria-expanded="false">
-          <span class="flag">🇩🇪</span><span class="code">DE</span><span class="caret">▾</span>
-        </button>
-        <div class="lang-menu" id="langMenu" role="listbox" data-open="false"></div>
+      <button class="btn" id="btnLabels" aria-pressed="true" data-i18n-title="titleLabels">
+        <span class="ico">Aa</span><span class="lbl" data-i18n="labels"></span></button>
+      <button class="btn" id="btnInspect" aria-pressed="true" data-i18n-title="titleInspect">
+        <span class="ico">◎</span><span class="lbl" data-i18n="inspect"></span></button>
+      <div class="seg lang" id="langSwitch">
+        <button data-lang="de" aria-pressed="true">DE</button>
+        <button data-lang="en" aria-pressed="false">EN</button>
       </div>
-      <button class="btn rail-toggle" id="tglRight" data-i18n="btnData">Daten</button>
     </div>
   </header>
 
-  <!-- ================================================ Linke Leiste: Layer -->
+  <!-- ============================================== Linke Leiste: Ebenen & Felder -->
   <aside class="rail rail-left" id="railLeft">
-    <div class="searchbox">
-      <input type="search" id="layerSearch"
-             data-i18n-ph="layerSearch" placeholder="Layer suchen · z. B. Erosion, Humus, Moor">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="layers" aria-selected="true"><span data-i18n="tabLayers"></span> <span class="badge" id="layerBadge">0</span></button>
+      <button role="tab" data-tab="fields" aria-selected="false"><span data-i18n="tabFields"></span> <span class="badge" id="fieldBadge">0</span></button>
     </div>
-    <div class="panel-head">
-      <span data-i18n="headLayers">Datenebenen</span><span class="rule"></span>
-      <span class="count" id="layerCount">0</span>
-    </div>
-    <div id="layerList"></div>
-    <div class="panel-head" style="padding-top:18px">
-      <span data-i18n="headHint">Hinweis</span><span class="rule"></span>
-    </div>
-    <p class="rail-hint" data-i18n="hint"></p>
+
+    <section class="pane" id="paneLayers">
+      <div class="searchbox">
+        <input type="search" id="layerSearch" data-i18n-ph="layerSearch">
+      </div>
+      <div class="filter-row">
+        <label class="chk"><input type="checkbox" id="onlyActive"> <span data-i18n="onlyActive"></span></label>
+        <span class="grow"></span>
+        <span class="count" id="layerCount"></span>
+        <button class="btn small" id="btnReset" data-i18n="reset" data-i18n-title="titleReset"></button>
+      </div>
+      <div id="layerList"></div>
+      <p class="rail-hint" data-i18n="hint"></p>
+    </section>
+
+    <section class="pane" id="paneFields" hidden>
+      <p class="rail-hint top" data-i18n="fieldsIntro"></p>
+      <div class="field-actions">
+        <button class="btn primary" id="btnDraw"><span class="ico">✎</span> <span data-i18n="drawField"></span></button>
+        <button class="btn primary" id="btnParcels" data-i18n-title="selectParcelsTitle"><span class="ico">▦</span> <span data-i18n="selectParcels"></span></button>
+        <label class="btn" id="btnImport"><span class="ico">⇪</span> <span data-i18n="importFields"></span>
+          <input type="file" id="fileInput" accept=".geojson,.json,.kml,.gpx,.zip,.shp" multiple hidden></label>
+        <button class="btn" id="btnExport"><span class="ico">⇩</span> <span data-i18n="exportFields"></span></button>
+      </div>
+      <div class="storage-note" id="storageNote"></div>
+      <div id="fieldList"></div>
+      <div class="field-foot"><button class="link-btn danger" id="btnDeleteAll" data-i18n="deleteAll"></button></div>
+    </section>
   </aside>
 
-  <!-- ================================================ Karte und Globus -->
+  <!-- ============================================================ Karte -->
   <div id="stage">
-    <div id="map">
-      <div class="crosshair"></div>
-    </div>
-    <div id="globe"></div>
+    <div id="map"></div>
 
-    <div id="timebar">
-      <span class="tlabel" id="timeName">Zeitpunkt</span>
+    <div id="drawbar" data-visible="false">
+      <span class="help" id="drawHelp"></span>
+      <div class="drawbtns">
+        <button class="btn" id="drawUndo" data-i18n="undo"></button>
+        <button class="btn" id="drawCancel" data-i18n="cancel"></button>
+        <button class="btn primary" id="drawFinish" data-i18n="finish"></button>
+      </div>
+    </div>
+
+    <div id="timebar" data-visible="false">
+      <span class="tlabel" id="timeName"></span>
+      <button class="btn small" id="timePrev" aria-label="prev">‹</button>
       <input type="range" id="timeSlider" min="0" max="10" value="10">
+      <input type="date" id="timeDate">
+      <button class="btn small" id="timeNext" aria-label="next">›</button>
       <span class="tval" id="timeValue">—</span>
     </div>
+
+    <div id="dropzone" data-visible="false"><div data-i18n="dropHint"></div></div>
   </div>
 
-  <!-- =============================================== Rechte Leiste: Daten -->
+  <!-- ============================================================ Rechte Leiste: Daten -->
   <aside class="rail rail-right" id="railRight">
-    <div class="panel">
-      <div class="panel-head"><span id="kpiScope">Kennzahlen</span><span class="rule"></span></div>
-      <div class="kpi-grid" id="kpiGrid"></div>
+    <div class="sheet-handle" aria-hidden="true"></div>
+
+    <div class="panel" id="reportPanel" hidden>
+      <div class="panel-head"><span data-i18n="headReport"></span><span class="rule"></span></div>
+      <div id="reportBox"></div>
     </div>
 
     <div class="panel">
-      <div class="chart" id="chartBox"></div>
-    </div>
-
-    <div class="panel">
-      <div class="panel-head"><span data-i18n="headLegend">Legende</span><span class="rule"></span></div>
-      <div id="legendBox"></div>
-    </div>
-
-    <div class="panel">
-      <div class="panel-head"><span data-i18n="headInspect">Punktabfrage</span><span class="rule"></span></div>
+      <div class="panel-head"><span data-i18n="headInspect"></span><span class="rule"></span></div>
       <div id="inspect"></div>
     </div>
 
     <div class="panel">
-      <div class="panel-head"><span data-i18n="headSources">Datenquellen</span><span class="rule"></span></div>
+      <div class="panel-head"><span data-i18n="headLegend"></span><span class="rule"></span></div>
+      <div id="legendBox"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><span id="kpiScope"></span><span class="rule"></span></div>
+      <div class="kpi-grid" id="kpiGrid"></div>
+    </div>
+
+    <div class="panel"><div class="chart" id="chartBox"></div></div>
+
+    <div class="panel">
+      <div class="panel-head"><span data-i18n="headSources"></span><span class="rule"></span></div>
       <div id="sourceBox"></div>
     </div>
   </aside>
 
-  <!-- ============================================================ Statusbar -->
+  <!-- ============================================================ Statusleiste -->
   <footer class="statusbar">
-    <span class="live" data-i18n="stLive">Live-Dienste</span>
-    <span><b data-i18n="stPos">Pos</b> <i id="stCoords">—</i></span>
-    <span><b data-i18n="stZoom">Zoom</b> <i id="stZoom">—</i></span>
-    <span><b data-i18n="stActive">Aktiv</b> <i id="stLayers">0</i></span>
+    <span class="live" data-i18n="stLive"></span>
+    <span><b data-i18n="stZoom"></b> <i id="stZoom">—</i></span>
+    <span><b data-i18n="stActive"></b> <i id="stLayers">0</i></span>
+    <span><b data-i18n="stFields"></b> <i id="stFields">0</i></span>
     <span class="grow"></span>
     <span id="stMsg"></span>
-    <button class="link-btn" id="btnLegal" data-i18n="legal">Impressum &amp; Datenschutz</button>
+    <button class="link-btn" id="btnLegal" data-i18n="legal"></button>
   </footer>
 
+  <!-- ============================================================ Mobile Navigation -->
+  <nav class="mobnav" id="mobnav">
+    <button data-panel="map" aria-pressed="true"><span class="ico">◍</span><span data-i18n="tabMap"></span></button>
+    <button data-panel="layers" aria-pressed="false"><span class="ico">≣</span><span data-i18n="tabLayers"></span><i class="dot" id="mobLayerDot"></i></button>
+    <button data-panel="fields" aria-pressed="false"><span class="ico">▱</span><span data-i18n="tabFields"></span></button>
+    <button data-panel="data" aria-pressed="false"><span class="ico">◈</span><span data-i18n="tabData"></span></button>
+  </nav>
 </div>
 
-<!-- ====================================================== Impressum-Dialog -->
+<!-- ================================================================ Dialog -->
 <div class="modal" id="legalModal" data-open="false" role="dialog" aria-modal="true" aria-labelledby="legalTitle">
   <div class="modal-backdrop" data-close="1"></div>
   <div class="modal-card">
     <header class="modal-head">
-      <h2 id="legalTitle">Impressum &amp; Datenschutz</h2>
-      <button class="modal-close" data-close="1" aria-label="Schließen">✕</button>
+      <h2 id="legalTitle"></h2>
+      <button class="modal-close" data-close="1">✕</button>
     </header>
     <div class="modal-body" id="legalBody"></div>
   </div>
 </div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="assets/js/i18n.js?v=6"></script>
-<script src="assets/js/catalog.js?v=6"></script>
-<script src="assets/js/globe.js?v=6"></script>
-<script src="assets/js/app.js?v=6"></script>
+<div id="toast" data-open="false"></div>
+
+<script src="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
+<script src="assets/js/i18n.js?v=2.3.1"></script>
+<script src="assets/js/catalog.js?v=2.3.1"></script>
+<script src="assets/js/geo.js?v=2.3.1"></script>
+<script src="assets/js/parcels.js?v=2.3.1"></script>
+<script src="assets/js/fields.js?v=2.3.1"></script>
+<script src="assets/js/charts.js?v=2.3.1"></script>
+<script src="assets/js/terrain.js?v=2.3.1"></script>
+<script src="assets/js/report.js?v=2.3.1"></script>
+<script src="assets/js/app.js?v=2.3.1"></script>
 </body>
 </html>

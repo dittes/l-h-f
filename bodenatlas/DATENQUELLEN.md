@@ -1,322 +1,311 @@
-# Bodenatlas — Datenrecherche
+# Bodenatlas v2 — Datenquellen
 
-Vollständige Bestandsaufnahme der Datenquellen für ein Boden-Dashboard mit
-weltweiter und deutschlandweiter Abdeckung zu **Bodendegradation** und
-**landwirtschaftlichen Bodenkennwerten**.
+Ergänzt die Recherche der ersten Version (`../DATENQUELLEN.md`). Alle hier als
+„eingebunden" geführten Dienste wurden am 29.09.2026 geprüft:
+`GetCapabilities`, ein `GetMap`-Kachelabruf in EPSG:3857 für **jede Ebene und
+jede Variante** (über 200 Abrufe, alle HTTP 200 mit Bild; drei Kacheln waren
+an der Testposition leer, weil dort gerade kein Regen bzw. keine Warnung vorlag
+oder keine Dürregefahr kartiert ist), CORS-Header und — wo die Punktabfrage
+genutzt wird — `GetFeatureInfo` mit Auswertung des Formats.
 
-Alle unter „Integriert" gelisteten Dienste wurden gegen die Live-Endpunkte
-getestet (`GetCapabilities` + `GetMap`, teils `GetFeatureInfo`) — Layernamen,
-Stilnamen und CRS-Unterstützung sind verifiziert, nicht geraten.
+Stand: **100 Ebenen** (v1: 45), davon 37 global/europäisch und 63 für
+Deutschland bzw. einzelne Länder.
 
 ---
 
-## 1. Integrierte Dienste (live im Tool)
+## 1. Neu eingebunden — Deutschland
 
-### 1.1 Global — ISRIC SoilGrids 2.0
+### 1.1 Länder mit offenen Bodenkarten und Bodenschätzung
 
-Der De-facto-Standard für globale Bodeneigenschaften: Machine-Learning-Vorhersagen
-aus ~240.000 Bodenprofilen (WoSIS) plus 400 Kovariaten.
+Der größte Gewinn dieser Runde: Zwei Länder stellen ihre **1:50.000-Bodenkarte
+und die Bodenschätzung** als offenen WMS mit CORS bereit. Das ist 20-mal
+feiner als die bundesweiten BGR-Karten (1:1 Mio.) und liefert die amtlichen
+Boden- und Ackerzahlen.
 
-| Merkmal | Wert |
+**Nordrhein-Westfalen — Geologischer Dienst, IS BK50**
+`https://www.wms.nrw.de/gd/bk050` · dl-de/by-2-0 · sichtbar Zoom 11–15
+
+| Layer | Inhalt |
 |---|---|
-| Endpunkt | `https://maps.isric.org/mapserv?map=/map/<eigenschaft>.map` |
-| Protokoll | WMS 1.1.1/1.3.0, WCS (für Subsets/Modellierung) |
-| Auflösung | 250 m, 6 Tiefenstufen (0–5, 5–15, 15–30, 30–60, 60–100, 100–200 cm) |
-| CORS | ja (`Access-Control-Allow-Origin: *`) — Browser-Abfrage möglich |
-| Lizenz | CC BY 4.0 |
+| `Wertzahlen_der_Bodenschaetzung` | Bodenwertzahlen; `GetFeatureInfo` (text/plain) liefert zusätzlich Bodentyp, Bodenart, nFK, KAK, Erodierbarkeit, Ziel-pH u. v. m. |
+| `Verdichtungsempfindlichkeit` | Verdichtungsempfindlichkeit |
+| `Erodierbarkeit_des_Oberbodens` | Erodierbarkeit |
+| `Ziel_pH_Wert_bei_Acker` / `…_Gruenland` | Ziel-pH für die Kalkung |
+| `nutzbare_Feldkapazitaet_im_We`, `Wasserversorgung_fuer_Acker`, `kapillare_Aufstiegsrate_…`, `Grundwassereinfluss_auf_Acker`, `Oekologische_Feuchtestufe` | Wasserhaushalt |
+| `Bodentyp`, `Bodenart_nach_KA5_…`, `Bodenart_und_Gruppe_nach_LUFA_NRW`, `Kationenaustauschkapazitaet_im_We`, `Staunaesse` | Bodeneigenschaften |
+| `Landwirtschaftliche_Nutzungseignung`, `Denitrifikation_0_5_dm` | Eignung, Nitratabbau |
 
-Integrierte Eigenschaften: `ocs` (C-Vorrat 0–30 cm), `soc` (C-Gehalt), `phh2o`,
-`clay`, `sand`, `nitrogen`, `bdod` (Lagerungsdichte), `cec`, `wrb`
-(Bodentypen, Layer `MostProbable`).
+Insgesamt 43 Layer im Dienst. Achtung: Die Textantwort von ArcGIS hat keinen
+Zeilenumbruch zwischen Kopf und Werten — Kopf und Werte werden nach Anzahl
+geteilt, leere Werte sind ein Leerzeichen.
 
-Jede Eigenschaft liegt zusätzlich als `_Q0.05`, `_Q0.5`, `_Q0.95` und
-`_uncertainty` vor — für eine Unsicherheitsdarstellung direkt nutzbar.
+**Niedersachsen — LBEG, NIBIS-Kartenserver**
+`https://nibis.lbeg.de/net3/public/ogc.ashx?PkgId=24` (Boden) und `PkgId=65`
+(Landwirtschaft) · dl-de/by-2-0 · meist sichtbar ab Zoom 12
 
-**Warum zentral:** einzige global lückenlose, quantitative Bodendatenbasis mit
-offenem Kartendienst. Alles andere Globale ist entweder Download-only oder grob.
-
-### 1.2 Global — NASA EOSDIS GIBS
-
-| Layer | Zweck |
+| Layer | Inhalt |
 |---|---|
-| `MODIS_Terra_L3_NDVI_Monthly` | Landproduktivität, monatlich seit 2000 (~1 km) |
-| `MODIS_Combined_L3_IGBP_Land_Cover_Type_Annual` | Landbedeckungsklassen, jährlich 2001–2024 (500 m) |
-| `MODIS_Terra_L3_Land_Surface_Temp_Monthly_Day` | Landoberflächentemperatur, Monatsmittel seit 2000 (~5 km) |
-| `SMAP_L4_Analyzed_Root_Zone_Soil_Moisture` | **Bodenfeuchte im Wurzelraum 0–100 cm**, 9 km, täglich seit 2015 |
+| `L849` | **Bodenzahl der Bodenschätzung 1:5.000** — `GetFeatureInfo` liefert `BODENZ`, `ACKERZ`, Klassenzeichen im Klartext (Test Hildesheimer Börde: 93/97, L1Lo) |
+| `L466` | **Feldblöcke (InVeKoS)** — ideal als Vorlage zum Zeichnen eigener Schläge |
+| `L1937` | Potenzielle **Nitratkonzentration im Sickerwasser** |
+| `L1936` | **Stickstoff-Flächenbilanzsaldo** je Gemeinde |
+| `L1840`, `L465` | Erosionsgefährdung Wasser/Wind nach GAP-Konditionalität (amtliche Klassen, lösen Auflagen aus) |
+| `L837`, `L829` | Ertragsfähigkeit, Böden hoher Fruchtbarkeit |
+| `L822` | Gefährdung der Bodenfunktionen durch Verdichtung |
+| `L821`, `L839`, `L842`, `L1440`, `L838` | Wasserhaushalt BK50 (Klima 1991–2020) |
+| `L1424`, `L1422`, `L1428`, `L1427` | **Zusatzwasserbedarf im Klimawandel** (RCP2.6/8.5, 2021–2050/2071–2100) |
+| `L846` | Kohlenstoffreiche Böden (Moorschutz, GLÖZ 2) |
+| `L816`, `L1845` | Bodenkarte BK50, Denitrifikationspotenzial |
 
-Die SMAP-Ebene ist die einzige weltweit tagesaktuelle Bodenfeuchtegröße mit
-offenem Kacheldienst — der Frühindikator, der dem Atlas bis dahin fehlte.
-Geprüft und verworfen: `MODIS_Combined_Thermal_Anomalies_All` (Feuer) liegt nur
-als Vektorkachel vor, `MODIS_Terra_L3_EVI_Monthly` ist gegenüber NDVI redundant.
+Die Legenden-URLs in den Capabilities enthalten eine Sitzungs-ID; v2 baut
+`GetLegendGraphic` deshalb selbst. Maßstabsgrenzen stehen je Layer in
+`MaxScaleDenominator` (meist 1:167.411 → ab Zoom 12).
 
-WMTS in EPSG:3857, `GoogleMapsCompatible_Level7/8`, keine Registrierung, gemeinfrei.
-Diese beiden Ebenen bilden zusammen **zwei der drei Teilindikatoren von
-SDG 15.3.1** ab (Landproduktivität, Landbedeckungswandel); der dritte
-(SOC-Änderung) kommt über SoilGrids/GSOCmap.
+**Bayern — StMELF, INSPIRE LPIS**
+`https://gdiserv.bayern.de/srv66381/services/invekos_lpis-wms` · ab Zoom 14
+Referenzparzellen, landwirtschaftliche Fläche, Landschaftselemente.
 
-### 1.3 Deutschland — BGR (Bundesanstalt für Geowissenschaften und Rohstoffe)
+### 1.2 Deutscher Wetterdienst (GeoServer)
 
-Basis: `https://services.bgr.de/wms/boden/<dienst>/`
+`https://maps.dwd.de/geoserver/ows` — 193 Layer, CORS, `GetFeatureInfo` als JSON.
 
-| Dienst | Layer | Inhalt |
-|---|---|---|
-| `bodengefaehrdungen` | 5 | Potenzieller Ackerbodenabtrag durch Wasser, t/(ha·a), **ABAG** |
-| `bodengefaehrdungen` | 3 / 4 / 2 | R-Faktor (Niederschlagserosivität), K-Faktor (Erodierbarkeit), S-Faktor (Hangneigung) |
-| `bodengefaehrdungen` | 0 / 1 | Erodierbarkeit durch Wind, potenzielle Winderosionsgefährdung |
-| `pegwind1000` | 1 / 3 | Winderosion nach DIN 19706 (eigenständiger Dienst) |
-| `sqr1000` | 32 | **Ackerbauliches Ertragspotenzial (Soil Quality Rating)** |
-| `nfkwe1000` | 0 | Nutzbare Feldkapazität im effektiven Wurzelraum (mm) |
-| `boart1000ob` | 0 | Bodenarten der Oberböden |
-| `buek1000de` | 0 | Bodenübersichtskarte 1:1.000.000 |
-| `bgl5000` | 0 | Bodengroßlandschaften |
-| `bodeneigenschaften` | 1 / 0 | **Gehalt an organischer Substanz im Oberboden**, physiologische Gründigkeit |
-| `bodenwasserhaushalt` | 1 / 5 / 4 / 3 / 6 / 8 | Pflanzenverfügbares Wasser im Sommer, **Sickerwasserrate**, **Oberflächenabfluss auf Ackerflächen**, Grundwassertiefstand, Luftkapazität, effektive Durchwurzelungstiefe |
+| Layer | Inhalt |
+|---|---|
+| `dwd:RADOLAN-RW` | Radar-Niederschlag, stündlich, live |
+| `dwd:Warnungen_Gemeinden` | Amtliche Warnungen (Starkregen, Frost, Hitze), live |
+| `dwd:RSMS_17_1961_30`, `dwd:Frostdays_…`, `dwd:Summerdays_…`, `dwd:SISMM_…`, `dwd:TAMM_…` | Klimareferenzkarten |
+| `dwd:Gewaessernetz_Deutschland_fein`, `dwd:Einzugsgebiete_DE`, `dwd:depth_to_rock` | Gewässernetz, Einzugsgebiete, Tiefe bis Festgestein |
 
-Die beiden letzten Dienste stammen aus der Recherche im
-[BGR-Geoportal](https://geoportal.bgr.de/mapapps/resources/apps/geoportal/index.html?lang=de#/geoviewer)
-und sind die inhaltlich ergiebigsten des ganzen BGR-Angebots: `bodeneigenschaften`
-verbindet die BÜK1000N mit über 9.000 Bodenprofilen und der Landnutzung,
-`bodenwasserhaushalt` ergänzt Reliefdaten aus dem DGM und Klimadaten. Sie
-liefern mit dem Humusgehalt und der Sickerwasserrate genau die beiden Größen,
-die bundesweit sonst nur als Punktdaten vorliegen.
+Live-Ebenen werden vom Service Worker **nicht** gecacht.
 
-Weiter geprüft, aber nicht eingebunden: `buek3000` (gröber als BÜK1000, kein
-Mehrwert) und die BÜK200-Blätter (55 Einzel-Layer, siehe unten).
+### 1.3 Thünen-Institut — weitere Ebenen
 
-EPSG:3857 wird unterstützt; `GetFeatureInfo` liefert `application/geo+json`
-(nicht `application/json`) mit Pixelwert — CORS wird korrekt gespiegelt.
+| Layer / Stil | Inhalt |
+|---|---|
+| `geonode:emissionen_lawi_1990_2024_THG` | THG der Landwirtschaft je Kreis (Inventar 2026) |
+| `geonode:emissionen_lawi_1990_2024_luftschadstoffe` + 5 Stile | NH₃ gesamt, NH₃ aus Düngung, PM10, PM2.5, NOx je Kreis |
+| `geonode:emissions_co2_eq_THG_lulucf_2026` + 5 Stile | Emissionen organischer Böden (LULUCF) je Kreis |
+| `geonode:waldatlas_oeko_v_oeko_wasser_kliwa` + 4 Stile | **Klimatische Wasserbilanz** 1961–1990 bis Projektion 2071–2100 |
+| `geonode:levl_<jahr>_lau2_v2022` / `geonode:lw_<jahr>` | Landwirtschaftliche Fläche je Gemeinde, 1999–2020 |
 
-**Nicht integriert, bewusst:** `buek200` (BÜK200, 1:200.000) — der Dienst
-publiziert 55 einzelne Blatt-Layer statt einer nahtlosen Ebene. Für eine
-Detailstufe müsste blattweise nachgeladen werden; lohnt erst bei
-Regionalanalysen.
+### 1.4 BGR — weitere Kennwerte
 
-### 1.4 Deutschland — Thünen-Institut (Thünen-Atlas)
+`bodenwasserhaushalt` Layer 0 (Austauschrate des Bodenwassers — Nitrat-
+Auswaschungsrisiko), 2 (kapillarer Aufstieg), 7 (Feldkapazität bis 1 m).
 
-GeoServer: `https://atlas.thuenen.de/geoserver/wms` — CORS erlaubt.
-**Achtung:** Viele thematische Darstellungen sind *Stile*, nicht eigene Layer.
-Die im Katalog sichtbaren Namen wie `geonode:Moorbodenkulisse` sind
-`<Style>`-Namen; der zugehörige Layer heißt anders.
-
-| Layer | Stil | Inhalt |
-|---|---|---|
-| `geonode:bze_lw_standorte_verschleiert` | `geonode:bze_lw_grundwasser` | **BZE-LW**: C-Vorrat je Standort, Mg/ha |
-| `geonode:ti_kulisse_kat_final_v10` | `geonode:Moorbodenkulisse` u. a. | **Moorbodenkulisse** (+ Torfmächtigkeit, Genese, Abmoorigkeit, Tiefumbruch, Substrat) |
-| `geonode:pH_map_0_30`, `geonode:pH_map_30_100` | — | Boden-pH Ober-/Unterboden |
-| `geonode:levl_2016_lau2` | `geonode:tierkonzentration…` | Tierkonzentration je Gemeinde |
-| `geonode:levl_2020_lau2_v2022` | `geonode:lw_2020` | Anteil landwirtschaftlicher Nutzfläche |
-| `geonode:waldatlas_bze_v_bze_c_vorrat1` | — | Waldboden-Kohlenstoff (BZE Wald) |
-
-**Nur lokal — geprüft und im Tool gekennzeichnet:** Die Anbauflächen-Ebenen
-(`geonode:Anbauflaechen_2011_20210` mit Jahresstilen und dem Stil
-`Anzahl_der_Fruchtwechsel_2011-2021`), `geonode:Anbauflaechen_Mit_Faktor_C0`
-und `geonode:ABAG_Landnutzung` decken **nicht Deutschland** ab, sondern nur den
-Thünen-Demonstrationsbetrieb **Mustergut Tellow** in Mecklenburg-Vorpommern
-(12,41–12,57 °O / 53,75–53,89 °N, rund 6 × 7 km). Das steht nur in der
-`EX_GeographicBoundingBox` der Capabilities, nicht in Titel oder Beschreibung —
-wer sie bundesweit einbindet, bekommt leere Kacheln. Im Tool sind sie orange als
-regional markiert und haben einen „Zum Datengebiet zoomen"-Knopf.
-
-Eine **bundesweite schlagscharfe Anbaukarte gibt es im Thünen-Atlas nicht als
-WMS.** Die deutschlandweiten Agrardaten liegen dort als Gemeinde-/Kreisaggregate
-der `levl_*`-Serie (Agrarstrukturerhebung 1999–2020) vor — genau die zwei oben
-gelisteten Ebenen. Für schlagscharfe Nutzung führt der Weg über die
-InVeKoS-Daten der Länder (siehe Abschnitt 2).
-
-**Die BZE-LW ist der Kerndatensatz** für deutsche Ackerböden: 3.104 Standorte
-im 8×8-km-Raster, beprobt 2011–2018 bis 1 m Tiefe, Wiederholung im
-10-Jahres-Abstand. Der Kerndatensatz liegt zusätzlich als Download auf OpenAgrar
-(CC BY 4.0) — für Auswertungen jenseits der Karte der richtige Weg.
-
-Weitere im Atlas verfügbare, hier nicht eingebundene Ebenen: Treibhausgas- und
-Luftschadstoffemissionen der Landwirtschaft je Kreis
-(`geonode:nh3_emissions_3D_2026`, `geonode:n2o_emisssions_3BJ_2026_default`,
-`geonode:emissions_co2_eq_THG_lulucf_2026`), Biotopkartierung, Waldatlas-Ökologie.
-
-### 1.5 Ortsnamen und Ortssuche
-
-- **Beschriftung:** CARTO `dark_only_labels` als eigene Kachelebene über allen
-  Fachdaten (Leaflet-Pane `labels`, z-Index 650). Auf dem Globus erst ab
-  mittlerem Maßstab eingeblendet — in der Weltansicht wäre die Kugel sonst von
-  wiederholten Länderlabels zugepflastert.
-- **Geokodierung:** OpenStreetMap **Nominatim**
-  (`nominatim.openstreetmap.org/search`, CORS erlaubt, `accept-language=de`).
-  Die Zoomstufe wird aus der `boundingbox` des Treffers abgeleitet, damit ein
-  Land grob und eine Adresse nah angeflogen wird. Nominatim erlaubt maximal
-  eine Anfrage pro Sekunde — die Eingabe ist deshalb um 450 ms entprellt und
-  veraltete Antworten werden verworfen.
-
-### 1.6 Kontext
-
-- **EEA / Copernicus CORINE Land Cover 2018** —
-  `https://image.discomap.eea.europa.eu/arcgis/services/Corine/CLC2018_WM/MapServer/WMSServer`,
-  100 m, 44 Klassen, EU-weit. **Zwei Layer gemeinsam anfordern: `12,13`.**
-  Layer 12 ist die Rasterfassung und rendert nur bei Maßstäben kleiner als
-  1:236.235, Layer 13 die Vektorfassung nur darunter — einzeln ist also immer
-  eine Hälfte des Zoombereichs leer. Die Layer 1–11 sind französische
-  Überseegebiete (Guadeloupe, Guyane, Martinique, Mayotte, Réunion), nicht Europa.
-- **BKG** — `wms_vg250` (Verwaltungsgrenzen) und
-  `wmts_basemapde` (basemap.de Rasterkacheln, dl-de/by-2-0) als deutsche Basiskarte.
+**Befund zur Punktabfrage:** An manchen Orten (getestet: Hildesheimer Börde)
+liefern `GetFeatureInfo` **und** der ArcGIS-`identify`-Endpunkt der BGR für
+SQR, nFK und Wassererosion `NoData`, obwohl `GetMap` dort Farbe zeichnet. Die
+Magdeburger Börde liefert Werte (SQR 82,5). Das liegt beim Dienst; der
+Feldbericht zeigt fehlende Werte als „—".
 
 ---
 
-## 2. Geprüft, aber nicht als Kartendienst nutzbar
+## 2. Neu eingebunden — global und Europa
 
-Diese Quellen sind fachlich erstklassig, liefern aber keinen offenen WMS/WMTS.
-Sie sind der natürliche nächste Ausbauschritt — jeweils per Download und
-lokaler Kachelvorbereitung (COG/Vector Tiles).
+### 2.1 NASA GIBS — 17 statt 4 Produkte
 
-| Quelle | Inhalt | Warum nicht direkt |
+Alle `…/wmts/epsg3857/best/<Layer>/default/<Datum>/GoogleMapsCompatible_Level<N>/{z}/{y}/{x}.png`.
+GIBS rastet Datumswerte auf den nächsten verfügbaren Zeitpunkt ein.
+
+| Layer | Takt | Zweck |
 |---|---|---|
-| **JRC/ESDAC GloSEM** (Borrelli et al.) | Globale Wassererosion 2001/2012/2070, 250 m → 25 km, RUSLE-Faktoren einzeln | GeoTIFF-Download nach Registrierung, kein OGC-Dienst |
-| **JRC/ESDAC RUSLE2015** | Bodenerosion Europa, 100 m, Referenzjahr 2010 | dito |
-| **JRC/ESDAC LUCAS Topsoil** | ~27.000 Bodenproben EU (2009/2015/2018): C, N, P, K, pH, Textur, Biodiversität | Punktdaten als Download; ideal für Validierung |
-| **FAO GSOCmap / GLOSIS** | Globaler SOC-Vorrat 0–30 cm, 1 km, aus nationalen Datensätzen | `data.apps.fao.org` liefert 403 für externe Clients; GeoTIFF-Download über FAO-Katalog |
-| **Trends.Earth / UNCCD SDG 15.3.1** | Anteil degradierter Landfläche 2015–2023 gegen Baseline 2000–2015, One-out-all-out | Zenodo-Download (DOI 10.5281/zenodo.17079487), QGIS-Plugin |
-| **HWSD 2.0 / WoSIS** | Harmonisierte Weltbodendatenbank, Rohprofile | Datenbank-Downloads, kein Renderdienst |
-| **Copernicus HRL Imperviousness** | Bodenversiegelung Europa, 10/100 m, 2006–2018 | Registrierung bei land.copernicus.eu erforderlich |
-| **InVeKoS / IACS-Feldblöcke** | Schlaggenaue Nutzungsdaten der Länder, jährlich | Je Bundesland eigenes Portal, uneinheitliche Lizenz; teils offen (z. B. NRW, NI, BB) |
-| **Bodenschätzung / Ackerzahl** | Amtliche Ertragsmesszahlen, parzellenscharf | Ländersache, überwiegend gebührenpflichtig oder eingeschränkt |
-| **Landesbodendienste** | LfU Bayern, LUIS Sachsen, LBGR Brandenburg, NIBIS Niedersachsen: BK50, Erosionsgefährdung, Humus | Sehr gute WMS, aber je Land eigene Layernamen — 16 Integrationen statt einer |
-| **UBA / Nitratbericht** | Nitrat im Grundwasser, EUA-Messnetz | Berichte und Tabellen, Karten nur als Abbildung |
-| **UFZ-Dürremonitor** | Bodenfeuchte täglich, Deutschland | Kein offener OGC-Endpunkt (403) |
-| **Destatis / BMEL-Statistik** | Flächenerhebung, Agrarstrukturerhebung, Düngemitteleinsatz | Tabellen (GENESIS-API) — als Kennzahlen integriert, nicht als Karte |
-| **Natural Earth** | Physische Vektordaten, Schummerung, weltweit | reiner Download |
-| **USGS Earth Explorer** | Landsat, ASTER- und SRTM-Höhenmodelle, Landbedeckung | Download nach Anmeldung |
-| **NASA SEDAC** | Bevölkerungsraster, Landnutzung | Viewer und Download, kein offener Kacheldienst |
-| **UNEP Environmental Data Explorer** | über 500 Umweltvariablen | eigenes Portal, keine OGC-Schnittstelle |
-| **NASA Earth Observations (NEO)** | 50+ Klimadatensätze als Bilder | JPEG/GeoTIFF-Download; die gleichen Größen liegen über GIBS als Kacheldienst vor und sind von dort eingebunden |
-| **FAO GeoNetwork** | Landwirtschaft, Ernährungssicherheit, Fischerei | Katalog mit uneinheitlichen Diensten, FAO-Endpunkte antworten externen Clients mit 403 |
+| `SMAP_L4_Analyzed_Root_Zone_Soil_Moisture` | täglich | Bodenfeuchte 0–100 cm |
+| `SMAP_L4_Analyzed_Surface_Soil_Moisture` | täglich | Bodenfeuchte 0–5 cm |
+| `SMAP_L4_Soil_Temperature_Layer_1` | täglich | Bodentemperatur |
+| `SMAP_L4_Mean_Gross_Primary_Productivity` | täglich | CO₂-Aufnahme |
+| `IMERG_Precipitation_Rate` | täglich | Niederschlag |
+| `MODIS_Combined_L4_LAI_4Day` | 4-täglich | Blattflächenindex |
+| `GLDAS_Underground_Soil_Moisture_Monthly` | monatlich | tiefe Bodenfeuchte |
+| `MERRA2_Soil_Water_Root_Zone_Monthly`, `…_Precipitation_Bias_Corrected_Monthly`, `…_Evaporation_Land_Monthly` | monatlich | Reanalyse Wasserbilanz |
+| `GRACE_Tellus_Liquid_Water_Equivalent_Thickness_Mascon_CRI` | monatlich bis 2022 | Gesamtwasserspeicher |
+| `MODIS_Terra_L3_NDVI/EVI_Monthly`, `VIIRS_SNPP_L3_NDVI_Monthly` | monatlich | Vegetation |
+| `MODIS_Terra_L3_Land_Surface_Temp_Monthly_Day/Night` | monatlich | Oberflächentemperatur |
+| `Agricultural_Lands_Croplands_2000`, `GPW_Population_Density_2020`, `NDH_Drought_Hazard_…` | statisch | Ackerland, Bevölkerung, Dürregefahr |
 
-Die Durchsicht der bei
-[gisgeography](https://gisgeography.com/best-free-gis-data-sources-raster-vector/)
-gelisteten Portale ergab: für ein Live-Dashboard bringen sie nichts Neues.
-Fast alle sind Download-Archive; wo sie Kacheldienste haben (NEO), liefert
-NASA GIBS dieselben Daten in besserer Form. Der Gewinn dieser Runde kam
-vollständig aus dem BGR-Geoportal.
+### 2.2 Weitere globale Kacheldienste (XYZ, ohne Schlüssel, CORS)
+
+| Dienst | URL-Muster | Inhalt |
+|---|---|---|
+| Global Forest Watch | `tiles.globalforestwatch.org/umd_tree_cover_loss/v1.11/tcd_30/{z}/{x}/{y}.png` | Waldverlust 2001–2023, 30 m |
+| JRC Global Surface Water | `storage.googleapis.com/global-surface-water/tiles2021/occurrence/{z}/{x}/{y}.png` | Oberflächenwasser-Häufigkeit 1984–2021 |
+| AWS Terrain Tiles | `s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png` | Höhenmodell → Schummerung und 3D-Gelände |
+
+### 2.3 ISRIC SoilGrids — mehr Eigenschaften, alle Tiefen
+
+Neu: `silt`, `cfvo` (Grobboden), `soc_*_uncertainty`. Jede Eigenschaft ist
+jetzt in allen sechs Tiefenstufen wählbar (0–5 bis 100–200 cm).
+
+`GetFeatureInfo` braucht bei MapServer 8 zwingend `styles=` und kennt kein
+JSON; `text/html` liefert den Wert in `<span id="value">`.
+
+**REST-API** `rest.isric.org/soilgrids/v2.0/properties/query` antwortete im
+Test einmal in 0,7 s und mehrfach gar nicht (Zeitüberschreitung > 9 s). Der
+Feldbericht nutzt deshalb nur den WMS (25 Abfragen, 10 parallel, 5–15 s).
+
+### 2.4 Copernicus Land Monitoring (EEA)
+
+`image.discomap.eea.europa.eu/arcgis/services/GioLandPublic/<Dienst>/ImageServer/WMSServer`:
+Versiegelung 2018, Dauergrünland 2018, Baumbedeckung 2018, Hecken und
+Feldgehölze 2021. Ältere Versiegelungsjahre (2006–2015) und der
+Pflügeindikator haben **keinen** WMS (Capabilities leer bzw. HTTP 400).
+`GetFeatureInfo` dieser ImageServer liefert Kachel-Metadaten statt Werten —
+Punktabfrage dort abgeschaltet.
 
 ---
 
-## 3. Verwendete Kennzahlen und ihre Quellen
+## 3. Basiskarten und Hilfsdienste
 
-**Weltweit**
-
-| Kennzahl | Wert | Quelle |
+| Dienst | Schlüssel | Ergebnis |
 |---|---|---|
-| Anteil degradierter Böden | 33 % | FAO, *Status of the World's Soil Resources* |
-| Neu degradierte Fläche | 100 Mio. ha/Jahr | UNCCD, *Global Land Outlook 2* (2022) |
-| Globaler Bodenabtrag durch Wasser | 35,9 Pg/Jahr (2012), +2,5 % ggü. 2001 | Borrelli et al., GloSEM (JRC/ESDAC) |
-| Anteil degradierter Landfläche | 20–40 % | UNCCD, *Global Land Outlook 2* |
-
-**Deutschland**
-
-| Kennzahl | Wert | Quelle |
-|---|---|---|
-| C-Vorrat Ackerböden 0–30 cm | 61 t/ha (Grünland: 88 t/ha) | Thünen-Institut, BZE-LW |
-| C-Vorrat Gesamtprofil | Acker 96 t/ha, Grünland 136 t/ha | Thünen-Institut, BZE-LW |
-| Organische Böden | 1,93 Mio. ha, ~92 % entwässert | Thünen-Institut, Moorbodenkulisse |
-| Emissionen entwässerter Moore | 53 Mt CO₂e ≈ 7 % der deutschen Gesamtemissionen | Thünen-Institut, Moorbodenmonitoring |
-| Zuwachs Siedlungs- und Verkehrsfläche | 50 ha/Tag (Mittel 2021–2024) | Destatis, Flächenerhebung |
-| Ziel Nachhaltigkeitsstrategie | < 30 ha/Tag bis 2030 | Bundesregierung |
+| **OpenFreeMap** `tiles.openfreemap.org/styles/{dark,liberty,positron}` | nein | Standard in v2 |
+| basemap.de Vektor `sgx.geodatenzentrum.de/gdz_basemapde_vektor/styles/bm_web_col.json` | nein | eingebunden |
+| EOX Sentinel-2 cloudless 2023 | nein | eingebunden, **nur nichtkommerziell** |
+| Esri World Imagery | nein | eingebunden |
+| OSM-Standardkacheln | nein | eingebunden (geringe Last) |
+| **CARTO** `basemaps.cartocdn.com` | **jetzt ja** | liefert ohne Schlüssel Wasserzeichen „API KEY REQUIRED" — entfernt (betrifft v1!) |
+| Open-Meteo `api.open-meteo.com/v1/forecast` | nein | Feldbericht: Bodenfeuchte, -temperatur, Niederschlag, ET₀, `past_days=30` |
+| Nominatim | nein | Ortssuche (max. 1 Anfrage/s, entprellt) |
 
 ---
 
-## 4. Bewertung: was fehlt einem vollständigen Bodenatlas
+## 4. Geprüft, nicht eingebunden
 
-Nach Wirkung sortiert:
+| Quelle | Grund |
+|---|---|
+| ESA WorldCover (`services.terrascope.be/wms/v2`) | Zeitüberschreitung bei jedem Versuch |
+| OpenLandMap / LandGIS (`geoserver.opengeohub.org`) | nicht erreichbar |
+| ESDAC WMS (`esdac.jrc.ec.europa.eu/wms`) | HTTP 404 — weiterhin nur Downloads |
+| BfN Schutzgebiete (`geodienste.bfn.de/ogc/wms/schutzgebiet`) | HTTP 403 für externe Clients |
+| NRW InVeKoS (`wms.nrw.de/geobasis/wms_nw_invekos`) | HTTP 404 unter dieser Adresse |
+| Bayern Übersichtsbodenkarte (`lfu.bayern.de/gdi/wms/boden/…`) | HTTP 400 |
+| DWD Bodenfeuchte / Dürreindizes | nicht als WMS-Layer im öffentlichen GeoServer |
 
-1. **SDG-15.3.1-Statuskarte** (Trends.Earth). Die einzige international
-   abgestimmte Aussage darüber, *ob* eine Fläche degradiert ist — alles im Tool
-   Vorhandene zeigt Zustände und Gefährdungen, nicht den offiziellen Indikator.
-2. **GloSEM** als globales Pendant zur deutschen ABAG-Karte. Ohne sie ist
-   Wassererosion nur für Deutschland quantifiziert.
-3. **Zeitreihe der Humusveränderung.** Die BZE-LW-Wiederholung (ab ~2021)
-   liefert erstmals Änderungsraten statt Zustände; bis zur Veröffentlichung
-   bleibt es bei einer Momentaufnahme.
-4. **Schlaggenaue InVeKoS-Daten** für die Länder, die sie offen stellen. Das
-   ist der Sprung von 250-m-Rastern auf Bewirtschaftungseinheiten.
-5. **Bodenversiegelung** (Copernicus HRL) — Flächenverbrauch ist im Dashboard
-   bisher nur Kennzahl, nicht Karte.
-6. **Nährstoffbilanzen und Nitrat im Grundwasser** — der Bogen von
-   Tierkonzentration zu Gewässerbelastung fehlt kartografisch.
+**Nächste sinnvolle Schritte:** Feldblöcke weiterer Länder (Thüringen bietet
+einen WFS, Brandenburg und Sachsen-Anhalt prüfen), BK50 weiterer Länder
+(Bayern: UEBK25 unter neuer Adresse suchen, Sachsen, Brandenburg LBGR),
+Trends.Earth SDG 15.3.1 als selbst gehostete Kacheln.
 
 ---
 
 ## 5. Technische Hinweise
 
-- **Achsenreihenfolge:** WMS 1.3.0 kehrt bei geografischen CRS die Achsen um.
-  Das Tool spricht durchgängig **WMS 1.1.1 mit `srs=EPSG:3857`** — damit
-  entfällt die Fallstrick-Klasse komplett.
-- **CORS:** ISRIC, Thünen und BGR liefern die nötigen Header für
-  `GetFeatureInfo` im Browser. Für Dienste ohne CORS bietet das Tool einen
-  Link „Rohabfrage im Dienst öffnen".
-- **Info-Formate:** BGR unterstützt `application/geo+json`, nicht
-  `application/json`. Das Tool probiert `geo+json` → `json` → `text/plain`
-  nacheinander durch.
-- **Maßstabsgrenzen sind der häufigste Grund für leere Ebenen.** Zwei Fälle
-  traten hier auf und sind beide abgefangen:
-  - **Alle BGR-Bodendienste** tragen `MinScaleDenominator 94494` — ab **Zoom 13**
-    liefern sie nur noch vollständig transparente Kacheln (888 Byte). Gemessen
-    über der Magdeburger Börde: Zoom 10 → 9.734 Byte, Zoom 12 → 1.775 Byte,
-    Zoom 13 → 888 Byte. Das Tool setzt deshalb `maxNativeZoom: 12`; darüber wird
-    die letzte echte Zoomstufe hochskaliert statt ins Leere zu laufen. Genau
-    dieser Effekt lässt eine Ebene nach einer Ortssuche (die auf Zoom 11–13
-    zoomt) scheinbar verschwinden.
-  - **CORINE** verteilt Raster- und Vektorfassung auf zwei Layer mit
-    komplementären Maßstabsbereichen — siehe Abschnitt 1.6.
-  - ISRIC SoilGrids und die Thünen-Ebenen haben **keine** Maßstabsgrenzen und
-    liefern bis Zoom 16 durchgehend Inhalte.
-- **Abdeckung immer aus den Capabilities prüfen.** Ein Layer im Katalog eines
-  bundesweiten Portals ist nicht automatisch bundesweit — die
-  `EX_GeographicBoundingBox` ist die einzige verlässliche Angabe (siehe
-  Tellow-Fall oben). Alle 23 Deutschland-Ebenen des Tools wurden einzeln auf
-  Ausdehnung und Renderergebnis getestet.
-
-### 5.1 Globus-Ansicht
-
-Der 3D-Globus läuft auf **MapLibre GL JS 5.6** mit
-`setProjection({type:'globe'})`. Da alle Fachebenen Rasterdienste sind, genügt
-eine Umsetzung auf MapLibre-Rasterquellen:
-
-- **WMS** → `tiles: [<endpunkt>?…&bbox={bbox-epsg-3857}]` mit `tileSize: 256`.
-  MapLibre füllt den Platzhalter je Kachel, der Dienst muss nichts können, was
-  er nicht ohnehin kann.
-- **WMTS** → dieselbe Kachelvorlage wie in Leaflet; `{z}/{x}/{y}` versteht
-  MapLibre unverändert.
-- **Zoomumrechnung:** MapLibre rechnet mit 512-px-Kacheln, Leaflet mit 256 px.
-  Derselbe Maßstab entspricht `maplibreZoom = leafletZoom − 1`.
-- **Leaflet-Platzhalter entfernen:** `{s}` (Subdomain) muss zu mehreren
-  Kachel-URLs aufgelöst und `{r}` (Retina) gestrichen werden — sonst fordert
-  MapLibre Adressen wie `…/22{r}.png` an und die Basiskarte bleibt schwarz.
-- **Eigendrehung:** kleine Schritte pro Frame per `jumpTo`, nicht `easeTo` —
-  eine Kameraanimation würde jede laufende `flyTo`-Fahrt abbrechen und
-  mittendrin einfrieren.
-- Die Punktabfrage bleibt der 2D-Karte vorbehalten: `GetFeatureInfo` braucht
-  eine ebene BBOX plus Pixelkoordinate, die es auf der Kugel nicht gibt.
-
-### 5.2 Kachel-Cache
-
-Ein Service Worker (`sw.js`) fängt ausschließlich Anfragen an die neun bekannten
-Kachel-Hosts ab und beantwortet sie cache-first; alles andere läuft unberührt
-durch. Maximal 2.500 Einträge, ältere werden verworfen. Der Cache überlebt das
-Neuladen der Seite. Gemessen an zwölf BGR-SQR1000-Kacheln: **514 ms kalt,
-8 ms aus dem Cache**. Voraussetzung ist ein HTTP-Server — unter `file://`
-registriert sich kein Service Worker.
-- **Attribution ist Pflicht:** BGR verlangt Quellenangabe, BKG die
-  dl-de/by-2-0-Nennung, ISRIC/Thünen CC BY 4.0. Alle Angaben stehen in der
-  Karten-Attribution und im Layer-Metadatenblock.
+- **Eine Kartenmaschine:** MapLibre GL 5.24 für 2D, Globus (`setProjection`)
+  und 3D-Gelände (`setTerrain` auf Terrarium-Kacheln). WMS als Rasterquelle
+  mit `{bbox-epsg-3857}`, 256-px-Kacheln.
+- **Zoomstufen:** 256er-Rasterquellen werden bei MapLibre-Zoom *z* mit
+  Kachelzoom *z*+1 geladen. `minzoom`/`maxNative` im Katalog sind
+  Kachelzoomstufen (wie in Leaflet), angezeigt wird Kartenzoom = Kachelzoom − 1.
+- **Punktabfrage auch auf dem Globus:** v2 baut für `GetFeatureInfo` ein
+  eigenes 101×101-Pixel-Fenster um den Klickpunkt, dessen Auflösung dem
+  gerade dargestellten Kachelzoom entspricht (innerhalb der Maßstabsgrenzen
+  des Dienstes). Damit funktioniert die Abfrage unabhängig von Projektion und
+  Neigung.
+- **Stilwechsel:** `setStyle` verwirft eigene Quellen; nach `style.load` baut
+  v2 Gelände, Fachebenen (unter der Beschriftung) und Felder (ganz oben) neu auf.
+- **Marker-Deckkraft:** MapLibre setzt `opacity` von Markern inline — zum
+  Ausblenden der Feldnamen daher `visibility`.
 
 ---
 
-## 6. Quellen
+## 6. Liegenschaftskataster (ALKIS) — geprüft am 30.09.2026
 
-- [ISRIC SoilGrids](https://soilgrids.org) · [Dokumentation](https://docs.isric.org/globaldata/soilgrids/)
-- [BGR — Boden](https://www.bgr.bund.de/DE/Themen/Boden/boden_node.html)
-- [Thünen-Atlas](https://atlas.thuenen.de/) · [BZE-LW](https://www.thuenen.de/de/fachinstitute/agrarklimaschutz/projekte/bodenzustandserhebung-landwirtschaft-bze-lw) · [Moorbodenmonitoring](https://www.thuenen.de/de/fachinstitute/waldoekosysteme/arbeitsbereiche-neu/bodenschutz-und-waldzustand/moorbodenmonitoring)
-- [FAO Global Soil Partnership / GSOCmap](https://www.fao.org/global-soil-partnership/pillars-action/4-information-and-data-new/global-soil-organic-carbon-gsoc-map/en/)
-- [JRC ESDAC — Global Soil Erosion](https://esdac.jrc.ec.europa.eu/themes/global-soil-erosion) · [RUSLE2015](https://esdac.jrc.ec.europa.eu/content/soil-erosion-water-rusle2015) · [LUCAS Topsoil](https://esdac.jrc.ec.europa.eu/content/lucas-topsoil-survey-methodology-data-and-results)
-- [UNCCD — SDG 15.3.1](https://knowledge.unccd.int/ldn/ldn-monitoring/sdg-indicator-1531/sdg1531-data) · [Trends.Earth-Datensätze (Zenodo)](https://zenodo.org/records/17079487)
-- [NASA GIBS](https://nasa-gibs.github.io/gibs-api-docs/)
-- [EEA CORINE Land Cover](https://land.copernicus.eu/pan-european/corine-land-cover)
-- [Destatis — Flächennutzung](https://www.destatis.de/DE/Themen/Branchen-Unternehmen/Landwirtschaft-Forstwirtschaft-Fischerei/Flaechennutzung/_inhalt.html)
-- [BKG Geodatenzentrum](https://gdz.bkg.bund.de/)
+Alle Dienste mit `GetCapabilities`, `GetMap` in EPSG:3857, CORS und — wo
+genutzt — `GetFeatureInfo` getestet. Beschriftung (Flurstücksnummern,
+Klassenzeichen, Boden-/Ackerzahl) zeichnen die Dienste erst ab etwa 1:1.500
+(Kartenzoom 18); Grenzen ab 1:5.000 bzw. 1:10.000.
+
+| Land | Dienst | Inhalt | Sachdaten (Punktabfrage) | Lizenz laut Dienst |
+|---|---|---|---|---|
+| NRW | `wms.nrw.de/geobasis/wms_nw_alkis` | Flurstücke, Bodenschätzung | NAS-XML: Flurstück (Gemarkungsnr., Flur, Zähler/Nenner, amtl. Fläche, Lage) + Bodenschätzung (Kulturart, Boden-/Ackerzahl) | dl-de/zero-2-0 |
+| Niedersachsen | `opendata.lgln.niedersachsen.de/doorman/noauth/alkis_wms` | Liegenschaftskarte, Bodenschätzung | NAS-XML: Bodenschätzung (braucht zusätzlich `format=`) | CC BY 4.0 |
+| Brandenburg | `isk.geobasis-bb.de/ows/alkis_wms` | Flurstücke, Bodenschätzung | NAS-XML wie NRW | dl-de/by-2-0, „© GeoBasis-DE/LGB" |
+| Thüringen | `geoproxy.geoportal-th.de/…/adv_alkis_wms_th` | Flurstücke, Bodenschätzung | Text `$#$schlüssel=wert` | CC BY 4.0, „© GDI-Th" |
+| Bayern | `geoservices.bayern.de/od/wms/alkis/v1/parzellarkarte` | Parzellarkarte (ohne Bodenschätzung) | — | CC BY 4.0 |
+| Hessen | `gds-srv.hessen.de/…/ogc-free-maps.ows` (`he_alk_t`) | Liegenschaftskarte | nur Kachel-Metadaten | frei, ausdrücklich auch kommerziell |
+| Baden-Württemberg | `owsproxy.lgl-bw.de/…/WMS_LGL-BW_ALKIS_Basis_transparent` | Flurstücke mit Beschriftung | — | dl-de/by-2-0 |
+| Sachsen-Anhalt | `…/ST_LVermGeo_ALKIS_WMS_AdV_konform_App/guest` | Flurstücke, Bodenschätzung | — | **nicht eingebunden**: Kostenverordnung |
+| Schleswig-Holstein | `service.gdi-sh.de/WMS_SH_ALKIS_OpenGBD` | Flurstücke, Bodenschätzung | — | **nicht eingebunden**: Veröffentlichung nur mit schriftlicher Einwilligung |
+| Sachsen | `geodienste.sachsen.de/wms_geosn_alkis-adv/guest` | Flurstücke (ab 1:2.000) | über WFS (6.1) | kostenfrei mit Quellenangabe „GeoSN" |
+| MV, Saarland, Bremen, Berlin, Hamburg, RLP | — | — | — | kein passender offener ALKIS-WMS gefunden bzw. nicht landwirtschaftlich relevant |
+
+**Sachsen** ist inzwischen eingebunden: Der WFS nennt „kostenfrei unter
+Angabe der Quelle GeoSN"; der WMS zeichnet Flurstücke erst ab 1:2.000.
+
+### 6.1 Flurstücke als Geometrie (WFS, vereinfachtes ALKIS-Schema)
+
+| Land | WFS | Typ | Koordinaten | Ergebnis |
+|---|---|---|---|---|
+| NRW | `wfs.nrw.de/geobasis/wfs_nw_alkis_vereinfacht` | `ave:Flurstueck` | EPSG:4326 (Breite, Länge) | ✓ 0,2 s |
+| Brandenburg | `isk.geobasis-bb.de/ows/alkis_vereinf_wfs` | `ave:Flurstueck` | EPSG:4326 | ✓ 0,2 s |
+| Hessen | `gds.hessen.de/wfs2/aaa-suite/cgi-bin/alkis/vereinf/wfs` | `ave:Flurstueck` | EPSG:4326 | ✓ 0,7 s |
+| Sachsen | `geodienste.sachsen.de/aaa/public_alkis/vereinf/wfs` | `ave:Flurstueck` | **nur EPSG:25833** (Abfrage und Antwort in UTM 33) | ✓ 0,3 s |
+| Baden-Württemberg | `owsproxy.lgl-bw.de/owsproxy/wfs/WFS_LGL-BW_ALKIS` | `nora:v_al_flurstueck` | GeoJSON | ✓ 0,2 s |
+| Niedersachsen | `inspire.niedersachsen.de/…/alkis-dls-cp` | INSPIRE | — | ✗ keine CORS-Freigabe |
+| Thüringen, Bayern | — | — | — | kein passender offener WFS gefunden |
+
+Die Antworten enthalten Gemarkungsname, Flur, Zähler/Nenner, amtliche Fläche,
+Lagebezeichnung und tatsächliche Nutzung — ohne Eigentümerangaben.
+
+Feldbericht: 12–25 Stichprobenpunkte im Schlag, je Punkt eine Abfrage; daraus
+beteiligte Flurstücke, Klassenabschnitte mit angenähertem Flächenanteil und
+flächengewichtete Boden-/Ackerzahl. Codes Kulturart: 1000 A, 2000 AGr,
+3000 Gr, 4000 GrA. Die Gemarkung liefern die Dienste nur als Nummer.
+
+---
+
+## 7. Lizenzen und was vor der Veröffentlichung zu tun ist
+
+Stand der Prüfung: Angaben aus den Capabilities und Anbieterseiten, keine
+Rechtsberatung. **Rot** = so nicht öffentlich/kommerziell nutzbar,
+**Gelb** = nutzbar mit Auflagen, **Grün** = frei mit Quellenangabe.
+
+| Quelle | Lizenz / Bedingung | Status |
+|---|---|---|
+| OpenFreeMap (Basiskarte) | kostenlos, auch kommerziell; Attribution OpenFreeMap · OpenMapTiles · © OpenStreetMap (ODbL) | Grün |
+| basemap.de (BKG) | dl-de/by-2-0 | Grün |
+| ISRIC SoilGrids | CC BY 4.0 | Grün |
+| BGR-Bodendienste | frei mit Quellenangabe (Nutzungsbedingungen der BGR, je Dienst in den Metadaten bestätigen) | Grün/Gelb |
+| Thünen-Atlas | i. d. R. CC BY 4.0, je Datensatz prüfen | Grün/Gelb |
+| DWD | GeoNutzV / CC BY 4.0 (Quellenvermerk) | Grün |
+| GD NRW, LBEG (NIBIS) | dl-de/by-2-0 (LBEG: Nutzungsbedingungen des NIBIS bestätigen) | Grün/Gelb |
+| ALKIS NRW, NI, BB, TH, BY, HE, BW, SN (Karten und WFS) | siehe Abschnitt 6, jeweils mit Quellenvermerk; Brandenburg verlangt zusätzlich das Abrufdatum im Vermerk | Grün |
+| NASA GIBS, SMAP, MODIS, ORNL DAAC | keine Nutzungsbeschränkung, Zitation erbeten | Grün |
+| NASA SEDAC (Bevölkerung, Ackerland, Dürre) | CC BY 4.0 / 3.0 | Grün |
+| EEA / Copernicus Land | frei, Quellenvermerk | Grün |
+| Global Forest Watch (Hansen) | CC BY 4.0 | Grün |
+| JRC Global Surface Water | frei mit Zitation (Pekel et al. 2016) | Grün |
+| AWS Terrain Tiles | frei; Quellenliste (SRTM, EU-DEM u. a.) muss genannt werden | Gelb |
+| **Open-Meteo** (Wetter, Klimaarchiv) | Daten CC BY 4.0, **freie API nur nichtkommerziell**; kommerziell: kostenpflichtiges API-Abo oder eigene Instanz | **Rot bei kommerzieller Nutzung** |
+| **EOX Sentinel-2 cloudless 2023** | CC BY-NC-SA 4.0 | **Rot bei kommerzieller Nutzung** (entfernen oder EOX-Lizenz) |
+| **Esri World Imagery** | Esri-Nutzungsbedingungen; für den Produktivbetrieb Esri-Konto/Lizenz nötig | **Rot/Gelb** — Alternative: Orthofotos der Länder (DOP, meist dl-de) |
+| OpenStreetMap-Kacheln (tile.openstreetmap.org) | Tile Usage Policy: keine starke Nutzung | Gelb — für eine öffentliche Seite entfernen |
+| Nominatim (Ortssuche, Lage im Bericht) | max. 1 Anfrage/s für die gesamte Anwendung, App-Kennung, kein Massenabruf | Gelb — bei Last eigener Geocoder/Anbieter |
+| NIBIS, ISRIC, BGR u. a. als Live-Dienste | Fair-Use, keine vertraglich zugesicherte Verfügbarkeit | Gelb — Ausfälle einplanen, ggf. Cache/Proxy |
+| Bibliotheken (MapLibre BSD-3, togeojson BSD-2, shpjs MIT, html2pdf MIT, Turf MIT) | Lizenzhinweise beilegen | Grün |
+| CARTO | inzwischen schlüsselpflichtig — **betrifft Version 1** | Rot für v1 |
+
+**Vor dem Onlinestellen:**
+
+1. **Kommerziell oder nicht entscheiden.** Bei kommerzieller Nutzung
+   (auch Werbung, Abo, Beratungskunden): Open-Meteo-Abo abschließen,
+   Sentinel-2 (EOX) entfernen, Esri-Satellit lizenzieren oder durch
+   Landes-Orthofotos ersetzen.
+2. **OpenStreetMap-Kachelserver aus der Basiskartenauswahl nehmen**, Nominatim
+   nur mit sparsamer Nutzung oder durch einen Dienst mit Vertrag ersetzen.
+3. **Quellenvermerke vollständig machen:** eine Seite „Quellen & Lizenzen" in
+   der App (Lizenzname und Link je Quelle), dieselben Angaben im PDF; für
+   Brandenburg das Abrufdatum ergänzen.
+4. **Datenschutzerklärung aktualisieren:** alle aufgerufenen Drittanbieter
+   (die Liste im Impressum-Dialog ist ergänzt), Übermittlung von IP-Adressen
+   in die USA (NASA, AWS, Esri, Google, Cloudflare), Weitergabe der
+   Feldmitte an Fachdienste beim Feldbericht. Bibliotheken besser selbst
+   hosten statt über unpkg/cdnjs laden.
+5. **Lokale Speicherung** (IndexedDB für Felder, Service-Worker-Cache) ist
+   vom Nutzer ausgelöst bzw. technisch erforderlich; kein Tracking, daher
+   kein Cookie-Banner — trotzdem in der Datenschutzerklärung nennen
+   (erledigt).
+6. **Haftungshinweis** zu Modell- und Katasterdaten beibehalten (Feldbericht
+   ersetzt keine Bodenprobe, Katasterauszug ist kein amtlicher Nachweis).
+7. **HTTPS-Hosting** (Service Worker und Standortfunktion brauchen es).
+8. **Version 1** auf eine schlüsselfreie Basiskarte umstellen.
