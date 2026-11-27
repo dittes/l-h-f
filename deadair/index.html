@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101411"><meta name="description" content="A two-player radio mystery. One of you hears the signal. The other has the records. Who is calling from Station 04?">
+<meta property="og:title" content="Dead Air — The Last Transmission"><meta property="og:description" content="Station 04 has been silent for twelve years. Tonight, it called back. A cooperative browser mystery.">
+<title>Dead Air — The Last Transmission</title>
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="assets/peerjs.min.js"></script><script defer src="config.js"></script><script defer src="radio.js"></script><script defer src="case.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<header class="mast"><div class="wrap mast-in"><button class="brand plain" data-act="home" aria-label="Dead Air case desk"><span class="brandmark" aria-hidden="true">▥</span>DEAD AIR</button><span class="division">NORTHMERE SIGNAL BUREAU</span><nav><button class="nav selected" data-act="home">Case desk</button><button class="nav" data-act="manual">Field manual</button></nav><button class="sound" id="soundBtn" data-act="sound"><span data-icon="volume-off"></span><span id="soundLabel">Sound off</span></button></div></header>
+<main class="wrap" id="desk">
+<div class="deskline"><span><i class="status-dot"></i> OPERATIONS DESK</span><span>NORTHMERE &nbsp;/&nbsp; NIGHT SHIFT</span></div>
+<section class="hero" aria-labelledby="hero-title">
+<div class="viewfinder tl"></div><div class="viewfinder tr"></div><div class="viewfinder bl"></div><div class="viewfinder br"></div>
+<div class="hero-img" role="img" aria-label="A coastal radio tower and its red beacon loom above Northmere station in the dark."></div>
+<div class="cam-id"><b>●</b> CAM 04 &nbsp; / &nbsp; NORTH ARRAY</div>
+<div class="hero-copy"><div class="eyebrow"><span class="case-tag">CASE 001</span><span class="slash">/</span> CO-OP SIGNAL MYSTERY</div>
+<h1 id="hero-title">THE LAST<br>TRANSMISSION<span>.</span></h1>
+<p>Station 04 has been silent for twelve years.<br>At 02:17, someone inside picked up the radio.</p>
+<div class="hero-actions"><button class="primary" data-act="host"><span data-icon="headset"></span> Open co-op room <span data-icon="arrow-right"></span></button><button class="outline" data-act="solo">Play solo <span data-icon="chevron-right"></span></button></div>
+</div>
+<div class="hero-foot"><span><span data-icon="users"></span> 2 operators</span><span><span data-icon="radio"></span> Live voice &amp; video</span><button class="textbtn join-code" data-act="joinform">Join with code ↗</button></div>
+<div class="camtime">STN.04 &nbsp;·&nbsp; 02:17:08</div>
+</section>
+<div class="lower">
+<section class="evidence"><div class="section-title"><div class="eyebrow-line">CASE MATERIAL</div><div class="heading-row"><h2>Evidence locker</h2><span class="count">03 FILES</span></div></div>
+<div class="cards">
+<button class="filecard" data-file="0"><div class="thumb wave-art"><span class="thumb-code">AUD / 01</span><canvas id="wave" aria-hidden="true"></canvas><span class="playmark">▷</span></div><div class="card-desc"><small>AUDIO INTERCEPT</small><strong>Emergency band <span>↗</span></strong></div></button>
+<button class="filecard" data-file="1"><div class="thumb station-art"><span class="thumb-code">IMG / 02</span><i class="cross"></i></div><div class="card-desc"><small>SURVEILLANCE STILL</small><strong>Station 04 <span>↗</span></strong></div></button>
+<button class="filecard" data-file="2"><div class="thumb paper-art"><span class="thumb-code">DOC / 03</span><div class="mini-paper"><i>NORTHMERE SIGNAL BUREAU</i><b>SHIFT REGISTER</b><em></em><em></em><em></em><em></em></div></div><div class="card-desc"><small>ARCHIVE RECORD</small><strong>Shift register <span>↗</span></strong></div></button>
+</div></section>
+<aside class="dispatch"><div class="eyebrow-line">BUREAU WIRE</div><div class="heading-row"><h2>Dispatch log</h2><span class="icon-faded" data-icon="activity"></span></div><ol class="events"><li><time>02:14</time><span>Carrier detected on a retired band.</span></li><li><time>02:16</time><span>Origin traced to Northmere Station 04.</span></li><li><time>02:17</time><span>Unidentified caller on the line.</span></li></ol></aside></div>
+</main>
+<main class="wrap" id="room" hidden>
+<div class="deskline"><span><i class="status-dot"></i> CASE 001 &nbsp;/&nbsp; OPERATIONS ROOM</span><button class="textbtn" data-act="leave">Leave desk ↗</button></div>
+<div class="roomhead"><div><div class="eyebrow-line" id="roleLabel"></div><h1>The Last Transmission<span>.</span></h1></div><span class="count" id="stepLabel"></span></div>
+<div class="roomgrid"><section class="console" id="console" aria-live="polite"></section><aside class="side">
+<section class="sidebox"><div class="eyebrow-line">PRIVATE CIRCUIT</div><h2>Call room</h2><p class="netstatus" id="netStatus" role="status"></p><div id="videoArea"><video id="remoteVid" autoplay playsinline></video><video id="localVid" muted autoplay playsinline></video></div><div class="row" id="callControls"></div><p class="fine" id="mediaNote" role="status"></p></section>
+<section class="sidebox" id="comms"><div class="eyebrow-line">TEXT CHANNEL</div><h2>Operator messages</h2><div id="messages" role="log"></div><form id="chat"><input id="message" maxlength="300" placeholder="Message your partner" aria-label="Message your partner" required><button class="mini" aria-label="Send message">↗</button></form></section>
+</aside></div></main>
+<footer class="wrap footer"><span><i class="tinybars"></i> NORTHMERE SIGNAL BUREAU</span><span>DEAD AIR &nbsp;/&nbsp; A FICTIONAL INTERACTIVE CASE</span></footer>
+<dialog id="modal"><div id="modalBody"></div><button class="modalclose" aria-label="Close dialog" data-act="close">×</button></dialog><div id="toast" role="status"></div>
+</body></html>

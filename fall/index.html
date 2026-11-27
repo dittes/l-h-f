@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Der neunte Anrufer — ein Exit-Game auf anruf.org</title>
+<meta name="description" content="Ein Exit-Game im Videoanruf. Eine Journalistin ist verschwunden. In der Aufnahme sind acht Personen, aber neun Stimmen. Für 2 bis 4 Personen, direkt im Browser.">
+<meta name="theme-color" content="#0b0c0e">
+<meta name="color-scheme" content="dark">
+<meta property="og:title" content="Der neunte Anrufer">
+<meta property="og:description" content="Acht Personen im Anruf. Neun Stimmen in der Aufnahme. Löst den Fall zusammen.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="modulepreload" href="../vendor/trystero.mjs">
+<style>
+:root{
+  --bg:#0b0c0e; --panel:#14161a; --panel2:#1b1e23; --ink:#e9e6df; --mute:#8c8a84; --line:rgba(233,230,223,.1);
+  --amber:#ffb23f; --red:#ff3b30; --ok:#3ddc84;
+  --sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono","Roboto Mono",Menlo,Consolas,monospace;
+  --ease:cubic-bezier(.22,1,.36,1);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px;border-radius:6px}
+[hidden]{display:none!important}
+.mono{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.btn{border:0;border-radius:999px;padding:.8em 1.4em;background:var(--panel2);font-weight:600}
+.btn.primary{background:var(--amber);color:#111}
+.btn:disabled{opacity:.5}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px)}
+
+/* ---------- Start ---------- */
+.view{display:none;height:100dvh}
+body:not([data-view]) #home, body[data-view=home] #home{display:flex}
+body[data-view=room] #room{display:grid}
+#home{flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;overflow:auto;text-align:center;
+  background:radial-gradient(ellipse at 50% 20%,rgba(255,178,63,.09),transparent 60%)}
+#home .case{max-width:560px;width:100%}
+#home h1{font-size:clamp(2.6rem,9vw,4.6rem);line-height:.95;margin:.25em 0 .3em;letter-spacing:-.03em}
+#home h1 em{font-style:normal;color:var(--red);text-shadow:0 0 24px rgba(255,59,48,.5)}
+#homeLead{color:var(--mute);font-size:1.08rem;margin:0 auto 1.6em;max-width:30em}
+.namebox{display:flex;gap:8px;max-width:420px;margin:0 auto;flex-wrap:wrap;justify-content:center}
+.namebox label{width:100%;text-align:left}
+.namebox input{flex:1;min-width:0;padding:.8em 1em;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+body[data-invited="1"] #home h1 + .mono{color:var(--red)}
+.fine{font-size:.82rem;color:var(--mute);margin-top:2.2em;line-height:1.6}
+.fine a{color:var(--mute)}
+details.code{margin-top:1.6em;color:var(--mute)}
+details.code summary{cursor:pointer}
+#codeForm{display:flex;gap:8px;justify-content:center;margin-top:.8em}
+#codeForm input{padding:.6em .9em;border-radius:999px;border:1px solid var(--line);background:var(--panel);width:12em;text-transform:uppercase;font-family:var(--mono)}
+#codeOut{margin:1em auto 0;max-width:30em;color:var(--ink)}
+
+/* ---------- Anruf ---------- */
+#room{grid-template-rows:auto 1fr auto auto;height:100dvh;position:relative}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line)}
+header .t{font-weight:700;letter-spacing:-.01em}
+header .sp{flex:1}
+.chip{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;padding:.35em .8em;border-radius:999px;background:var(--panel2);color:var(--amber)}
+#clock{font-family:var(--mono);color:var(--mute)}
+.rec{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red);animation:blink 1.6s infinite}
+body:not([data-phase=play]) .rec{display:none}
+@keyframes blink{50%{opacity:.25}}
+
+#stage{--cols:2;display:grid;grid-template-columns:repeat(var(--cols),1fr);grid-auto-rows:minmax(150px,1fr);gap:10px;padding:12px 16px;min-height:0;overflow:auto}
+.tile{position:relative;border-radius:14px;overflow:hidden;background:var(--panel);min-height:0;
+  opacity:0;transform:scale(.96);transition:opacity .35s var(--ease),transform .35s var(--ease),box-shadow .2s}
+.tile.in{opacity:1;transform:none}
+.tile.out{opacity:0;transform:scale(.94)}
+.tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tile.me video{transform:scaleX(-1)}
+.tile.nocam video{opacity:0}
+.face{position:absolute;inset:0;display:grid;place-items:center}
+.ini{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);font-size:1.6rem;font-weight:700;color:var(--mute)}
+.label{position:absolute;left:10px;bottom:10px;right:10px;display:flex;gap:8px;align-items:center;font-size:.86rem;z-index:3}
+.label .nm{background:rgba(0,0,0,.55);padding:.2em .6em;border-radius:6px}
+.label .role{font-family:var(--mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--amber)}
+.label .role:empty{display:none}
+.label .mut{display:none;margin-left:auto}
+.tile.muted .label .mut{display:inline}
+.tile.speaking{box-shadow:0 0 0 2px var(--amber),0 0 30px rgba(255,178,63,.25)}
+/* NPCs */
+.tile.npc canvas.static{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;opacity:.5}
+.tile.npc .face{z-index:2}
+.tile.npc .ini{background:rgba(20,22,26,.85);color:var(--ink);border:1px solid var(--line)}
+.tile.npc .sub2{position:absolute;top:10px;left:10px;z-index:3;font-family:var(--mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.look-calm canvas.static{opacity:.18!important}
+.look-void{background:#050505}
+.look-void .ini{color:var(--red)!important;border-color:rgba(255,59,48,.5)!important;box-shadow:0 0 30px rgba(255,59,48,.35)}
+.look-void canvas.static{filter:sepia(1) hue-rotate(-50deg) saturate(5);opacity:.35!important}
+.look-void.speaking{box-shadow:0 0 0 2px var(--red),0 0 40px rgba(255,59,48,.35)}
+.look-flicker{animation:flick 3s infinite}
+@keyframes flick{0%,100%{filter:none}47%{filter:none}48%{filter:brightness(1.8)}49%{filter:brightness(.4)}50%{filter:none}}
+.tile .mirror{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:4;filter:grayscale(1) contrast(1.4) brightness(.8);animation:mir 3.2s steps(12) forwards}
+@keyframes mir{0%{opacity:0}8%{opacity:1;transform:translateX(-4px)}12%{transform:none}80%{opacity:.9}100%{opacity:0}}
+.tile .info{position:absolute;top:8px;right:8px;z-index:5;width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,59,48,.6);background:rgba(0,0,0,.6);font:700 .85rem var(--mono);color:var(--red)}
+.tile .net{display:none;position:absolute;inset:44px 10px 44px 10px;z-index:5;background:rgba(5,5,5,.92);border:1px solid rgba(255,59,48,.3);border-radius:10px;padding:10px 12px;font-family:var(--mono);font-size:.78rem;overflow:auto}
+.tile.show-net .net{display:block}
+.tile .net p{margin:0 0 .5em}
+.tile .net .row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:.35em 0}
+.tile .net .row b{color:var(--red);font-size:1rem}
+.tile .net .row i{grid-column:1/-1;font-style:normal;color:var(--mute);font-size:.68rem}
+body:not([data-role=forensik]):not([data-role=beide]) .tile .info{border-color:var(--line);color:var(--mute)}
+
+#subs{min-height:3.2em;margin:0 16px;padding:.7em 1em;border-radius:12px;background:rgba(0,0,0,.6);font-size:1.08rem;text-align:center;opacity:0;transition:opacity .3s}
+#subs.on{opacity:1}
+#subs b{color:var(--amber);font-weight:600}
+
+.dock{display:flex;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));flex-wrap:wrap}
+.dock button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:68px;border:0;border-radius:14px;padding:.55em .7em;background:var(--panel2);font-size:1.15rem}
+.dock .lb{font-size:.66rem;color:var(--mute)}
+.dock button[aria-pressed=true]{background:#3a1d1b}
+.dock .hang{background:var(--red)}
+.dock .hang .lb{color:#fff}
+.dot::after{content:"";position:absolute;top:6px;right:12px;width:9px;height:9px;border-radius:50%;background:var(--amber)}
+
+/* Seitenleisten */
+.side{position:absolute;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--panel);border-left:1px solid var(--line);z-index:20;
+  transform:translateX(102%);transition:transform .35s var(--ease);display:flex;flex-direction:column}
+body.akte-open #akte, body.chat-open #chat{transform:none}
+.side .hd{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
+.close{border:0;background:none;font-size:1.4rem;color:var(--mute)}
+#tabs{display:flex;gap:6px;padding:10px 16px 0;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:none;border-radius:999px;padding:.3em .8em;font-size:.82rem;color:var(--mute)}
+.tab[aria-selected=true]{background:var(--amber);color:#111;border-color:var(--amber)}
+.scroll{overflow:auto;padding:12px 16px 24px;flex:1}
+#page h3{margin:.2em 0 .5em}
+#page table{width:100%;border-collapse:collapse;font-size:.84rem;margin:.6em 0}
+#page th,#page td{text-align:left;padding:.35em .4em;border-bottom:1px solid var(--line);vertical-align:top}
+#page th{color:var(--mute);font-weight:500;font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.08em}
+#page td:first-child{font-family:var(--mono);white-space:nowrap}
+#page .stamp{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--red)}
+#page .note{color:var(--amber);font-size:.9rem}
+#page .log{list-style:none;padding:0;font-size:.9rem}
+#page .log li{padding:.4em 0;border-bottom:1px solid var(--line)}
+#page .log b{font-family:var(--mono);font-weight:500;color:var(--mute);margin-right:.4em}
+#puzzle{margin:12px 16px 0;padding:12px 14px;border-radius:12px;background:var(--panel2);border:1px solid rgba(255,178,63,.35)}
+#pq{margin:.3em 0 .7em;font-weight:600}
+#puzzleForm{display:flex;gap:8px}
+#puzzleForm input{flex:1;min-width:0;padding:.6em .9em;border-radius:999px;border:1px solid var(--line);background:var(--bg)}
+#puzzle ul{list-style:none;padding:0;margin:.6em 0 0;font-size:.86rem}
+#puzzle li{margin:.3em 0}
+#tries li{color:var(--mute);font-family:var(--mono);font-size:.76rem}
+#tries li.ok{color:var(--ok)}
+#hintBtn{margin-top:.6em;background:none;border:0;color:var(--amber);padding:0;font-size:.86rem;text-decoration:underline}
+#msgs{display:flex;flex-direction:column;gap:6px}
+.msg{font-size:.92rem}
+.msg b{color:var(--amber)}
+.msg.mine b{color:var(--ink)}
+.msg.sys{color:var(--mute);font-size:.8rem}
+#chatForm{display:flex;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+#chatForm input{flex:1;min-width:0;padding:.6em .9em;border-radius:999px;border:1px solid var(--line);background:var(--bg)}
+
+/* Karten über dem Anruf */
+.overlay{position:absolute;inset:0;display:grid;place-items:center;padding:16px;z-index:15;pointer-events:none}
+.card{pointer-events:auto;width:min(460px,100%);background:rgba(20,22,26,.97);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.6);max-height:100%;overflow:auto}
+.card h2{margin:.2em 0 .4em;font-size:1.4rem;letter-spacing:-.01em}
+.card p{color:var(--mute);margin:.4em 0}
+.row2{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.row2 .btn{flex:1}
+#lobbyQr{width:140px;height:140px;margin:10px auto;border-radius:8px;overflow:hidden}
+#lobbyQr svg{display:block;width:100%;height:100%}
+#lobbyLink{display:block;font-family:var(--mono);font-size:.78rem;word-break:break-all;text-align:center;color:var(--ink);margin:.4em 0}
+#lobbyPlayers{list-style:none;padding:0;margin:10px 0;display:flex;flex-wrap:wrap;gap:6px}
+#lobbyPlayers li{background:var(--panel2);padding:.3em .8em;border-radius:999px;font-size:.88rem}
+#lobbyPlayers small{color:var(--amber)}
+.toastzone{position:absolute;top:60px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;z-index:40;pointer-events:none;width:min(420px,calc(100% - 32px))}
+.toast{background:rgba(27,30,35,.96);border:1px solid var(--line);padding:.6em 1em;border-radius:12px;font-size:.9rem;text-align:center;animation:tin .3s var(--ease)}
+.toast.out{opacity:0;transition:opacity .4s}
+@keyframes tin{from{opacity:0;transform:translateY(-6px)}}
+#knock .card{border-color:rgba(255,178,63,.5)}
+#muteWait{position:absolute;top:60px;left:50%;transform:translateX(-50%);z-index:16;background:#3a1d1b;border:1px solid rgba(255,59,48,.5);padding:.6em 1.1em;border-radius:999px;font-size:.92rem;white-space:nowrap;animation:blink 2s infinite}
+#vote .opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--panel2);border-radius:14px;padding:.9em 1em;margin-top:10px}
+#vote .opt b{display:block;font-size:1.05rem}
+#vote .opt span{color:var(--mute);font-size:.88rem}
+#vote .opt[aria-pressed=true]{border-color:var(--amber);background:#2a2214}
+#end .card{width:min(520px,100%)}
+#endImg{width:100%;border-radius:10px;margin:10px 0;display:block}
+
+/* Glitch */
+body.glitch #stage{animation:gl .9s steps(9)}
+body.glitch #stage .tile{filter:url(#rgb)}
+@keyframes gl{0%{transform:none}10%{transform:translate(-6px,2px) skewX(4deg)}20%{transform:translate(5px,-3px)}30%{transform:translate(-3px,0) skewX(-6deg)}40%{transform:none;filter:invert(1)}50%{filter:none}60%{transform:translate(8px,1px)}80%{transform:translate(-2px,-2px)}100%{transform:none}}
+
+@media (max-width:640px){
+  header .t small{display:none}
+  .dock button{min-width:0;flex:1;padding:.5em .3em}
+  #stage{gap:8px;padding:8px}
+  #subs{font-size:.98rem;margin:0 8px}
+}
+@media (prefers-reduced-motion:reduce){body.glitch #stage{animation:none}.look-flicker{animation:none}}
+</style>
+</head>
+<body data-view="home">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rgb"><feOffset in="SourceGraphic" dx="5" result="r"/><feColorMatrix in="r" type="matrix" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="rr"/><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0" result="gb"/><feBlend in="rr" in2="gb" mode="screen"/></filter></svg>
+
+<main id="home" class="view">
+  <div class="case">
+    <div class="mono">Dezernat 0 · Fall 0 · Nachtschicht</div>
+    <h1>Der <em>neunte</em><br>Anrufer</h1>
+    <div class="mono">Acht Personen im Anruf. Neun Stimmen in der Aufnahme.</div>
+    <p id="homeLead" style="margin-top:1.2em"></p>
+    <div class="namebox">
+      <label class="mono" for="nameIn">Dein Codename</label>
+      <input id="nameIn" maxlength="24" autocomplete="nickname">
+      <button class="btn primary" id="goBtn">Neuen Fall eröffnen</button>
+    </div>
+    <details class="code">
+      <summary>Code aus einer Akte?</summary>
+      <form id="codeForm"><input id="codeIn" placeholder="N9-…" maxlength="20" aria-label="Freigabecode"><button class="btn">Öffnen</button></form>
+      <p id="codeOut"></p>
+    </details>
+    <p class="fine">
+      Kamera und Mikrofon laufen direkt zwischen euren Browsern, wie bei <a href="../">anruf.org</a>. Nichts wird gespeichert.<br>
+      Die Stimmen der Figuren kommen aus der Sprachausgabe deines Geräts (Untertitel gibt es immer).<br>
+      Alle Personen, Firmen und Behörden sind frei erfunden. · <a href="../datenschutz.html">Datenschutz</a> · <a href="../impressum.html">Impressum</a>
+    </p>
+  </div>
+</main>
+
+<main id="room" class="view">
+  <header>
+    <span class="rec" aria-hidden="true"></span>
+    <span class="t">Dezernat 0 <small class="mono">· Fall 0</small></span>
+    <span class="sp"></span>
+    <span id="clock">00:00</span>
+    <span class="chip" id="roleChip">Lobby</span>
+  </header>
+  <section id="stage" aria-label="Anruf"></section>
+  <div id="subs" aria-live="polite"></div>
+  <nav class="dock">
+    <button id="micBtn" aria-pressed="false">🎙<span class="lb">Mikro an</span></button>
+    <button id="camBtn" aria-pressed="false">📷<span class="lb">Kamera an</span></button>
+    <button id="akteBtn">🗂<span class="lb">Akte</span></button>
+    <button id="chatBtn">💬<span class="lb">Chat</span></button>
+    <button id="voiceBtn" aria-pressed="false">🔊<span class="lb">Stimmen an</span></button>
+    <button id="leaveBtn" class="hang">✕<span class="lb">Auflegen</span></button>
+  </nav>
+
+  <aside class="side" id="akte" aria-label="Akte">
+    <div class="hd"><b>Akte · <span class="mono">AZ 0-NS-1411</span></b><button class="close" aria-label="Schließen">×</button></div>
+    <div id="puzzle" hidden>
+      <div class="mono" style="color:var(--amber)">Aufgabe fürs Team</div>
+      <p id="pq"></p>
+      <form id="puzzleForm"><input id="pa" autocomplete="off" aria-label="Lösung"><button class="btn primary">Prüfen</button></form>
+      <ul id="tries"></ul>
+      <ul id="hints"></ul>
+      <button id="hintBtn" type="button">Hinweis anfordern (für alle sichtbar)</button>
+    </div>
+    <div id="tabs"></div>
+    <div class="scroll"><div id="page"></div></div>
+  </aside>
+  <aside class="side" id="chat" aria-label="Chat">
+    <div class="hd"><b>Chat</b><button class="close" aria-label="Schließen">×</button></div>
+    <div class="scroll"><div id="msgs"></div></div>
+    <form id="chatForm"><input id="chatIn" placeholder="Nachricht an alle" autocomplete="off" maxlength="500"><button class="btn">Senden</button></form>
+  </aside>
+
+  <div class="overlay" id="lobby">
+    <div class="card">
+      <div class="mono">Lobby · Nachtschicht</div>
+      <h2>Holt euer Team in die Leitung</h2>
+      <p>Jede Person bekommt andere Unterlagen. Ihr löst den Fall nur, wenn ihr redet. Am besten 2 bis 4 Leute, jeder am eigenen Gerät.</p>
+      <div id="lobbyQr"></div>
+      <span id="lobbyLink"></span>
+      <div class="row2">
+        <button class="btn" id="copyLink">Link kopieren</button>
+        <button class="btn" id="inviteBtn">Geheime Einladung</button>
+      </div>
+      <ul id="lobbyPlayers"></ul>
+      <p id="lobbyWait"></p>
+      <div class="row2">
+        <button class="btn primary" id="startBtn" hidden>Schicht beginnen</button>
+        <button class="btn" id="claimBtn" hidden>Fall selbst eröffnen</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="knock" hidden>
+    <div class="card">
+      <div class="mono">Anklopfen</div>
+      <h2 id="knockText">Jemand klopft an.</h2>
+      <p>Diese Person ist nicht eingeladen.</p>
+      <div class="row2"><button class="btn" id="denyBtn">Ablehnen</button><button class="btn primary" id="admitBtn">Reinlassen</button></div>
+    </div>
+  </div>
+
+  <div id="muteWait" hidden>Die Stimme wartet: alle Mikrofone aus · <b></b></div>
+
+  <div class="overlay" id="vote" hidden>
+    <div class="card">
+      <div class="mono">Entscheidung</div>
+      <h2>Was macht ihr mit den Originalen?</h2>
+      <p>Jede Person stimmt ab. Die Mehrheit entscheidet, bei Gleichstand die Einsatzleitung.</p>
+      <button class="opt" data-v="licht"><b>Veröffentlichen</b><span>Die Wahrheit kommt raus. Lena muss wieder verschwinden.</span></button>
+      <button class="opt" data-v="still"><b>Schweigen</b><span>Lena ist sicher. Velmont macht weiter.</span></button>
+      <p id="voteCount" class="mono" style="margin-top:12px"></p>
+    </div>
+  </div>
+
+  <div class="overlay" id="end" hidden>
+    <div class="card">
+      <div class="mono">Akte geschlossen</div>
+      <h2 id="endTitle"></h2>
+      <p id="endText"></p>
+      <img id="endImg" alt="Geschwärzte Akte zum Teilen">
+      <p>Teilt die Akte. Sie verrät nichts, aber der Freigabecode öffnet auf der Startseite den Epilog.</p>
+      <div class="row2">
+        <button class="btn primary" id="shareBtn">Akte teilen</button>
+        <button class="btn" id="saveBtn">Bild speichern</button>
+        <button class="btn" id="copyBtn">Text kopieren</button>
+      </div>
+      <div class="row2"><button class="btn" id="againBtn">Noch mal spielen</button></div>
+    </div>
+  </div>
+
+  <div class="toastzone" id="toasts" aria-live="polite"></div>
+</main>
+
+<script type="module" src="app.mjs"></script>
+</body>
+</html>
