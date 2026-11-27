@@ -1,0 +1,2488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POL-NET // BLACKOUT — Case #409-B</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #070a0d;
+    --bg-panel: #0d131a;
+    --bg-elev: #121b24;
+    --green: #22ff88;
+    --green-dim: rgba(34, 255, 136, 0.14);
+    --amber: #ffb020;
+    --amber-dim: rgba(255, 176, 32, 0.15);
+    --crimson: #ff3344;
+    --crimson-dim: rgba(255, 51, 68, 0.18);
+    --ink: #e2edf5;
+    --mute: #7c93a6;
+    --border: rgba(34, 255, 136, 0.18);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background-color: var(--bg-deep);
+    color: var(--ink);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+  }
+
+  .font-mono-tech {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  /* Subtle CRT Scanline & Vignette Overlay */
+  .crt-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 999;
+    background:
+      linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.18) 50%),
+      radial-gradient(circle at center, transparent 58%, rgba(0, 0, 0, 0.55) 100%);
+    background-size: 100% 4px, 100% 100%;
+  }
+
+  /* Tactical Borders & Glows */
+  .tac-panel {
+    background: linear-gradient(180deg, rgba(16, 24, 33, 0.96), rgba(10, 15, 21, 0.98));
+    border: 1px solid rgba(34, 255, 136, 0.2);
+    box-shadow: 0 0 24px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(34, 255, 136, 0.08);
+  }
+  .tac-panel-amber {
+    border-color: rgba(255, 176, 32, 0.35);
+    box-shadow: 0 0 22px rgba(255, 176, 32, 0.08);
+  }
+  .tac-panel-crimson {
+    border-color: rgba(255, 51, 68, 0.55);
+    box-shadow: 0 0 28px rgba(255, 51, 68, 0.22);
+  }
+
+  .glow-green { text-shadow: 0 0 10px rgba(34, 255, 136, 0.5); }
+  .glow-amber { text-shadow: 0 0 10px rgba(255, 176, 32, 0.5); }
+  .glow-crimson { text-shadow: 0 0 12px rgba(255, 51, 68, 0.7); }
+
+  /* Pulse Animations */
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.85); }
+  }
+  .pulse-dot { animation: pulseDot 1.6s ease-in-out infinite; }
+
+  /* Sabotage Glitch Animation */
+  @keyframes glitchJitter {
+    0% { transform: translate(0, 0); filter: hue-rotate(0deg); }
+    20% { transform: translate(-2px, 1px); filter: contrast(1.4) saturate(1.8); }
+    40% { transform: translate(2px, -1px); filter: hue-rotate(25deg); }
+    60% { transform: translate(-1px, 2px); filter: contrast(1.6); }
+    80% { transform: translate(1px, -2px); }
+    100% { transform: translate(0, 0); filter: hue-rotate(0deg); }
+  }
+  .glitch-active {
+    animation: glitchJitter 0.28s infinite;
+    border-color: var(--crimson) !important;
+    box-shadow: 0 0 24px rgba(255, 51, 68, 0.5) !important;
+  }
+
+  @keyframes shakeErr {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-6px); }
+    40%, 80% { transform: translateX(6px); }
+  }
+  .shake-err { animation: shakeErr 0.35s ease; }
+
+  /* Custom Tactical Range Sliders */
+  input[type="range"].tac-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 6px;
+    border-radius: 999px;
+    background: #18232e;
+    outline: none;
+    border: 1px solid rgba(34, 255, 136, 0.25);
+  }
+  input[type="range"].tac-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 10px rgba(34, 255, 136, 0.75);
+    cursor: pointer;
+    border: 2px solid #070a0d;
+  }
+  input[type="range"].tac-slider-amber::-webkit-slider-thumb {
+    background: var(--amber);
+    box-shadow: 0 0 10px rgba(255, 176, 32, 0.75);
+  }
+
+  /* Custom Scrollbars */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #070a0d; }
+  ::-webkit-scrollbar-thumb { background: #1e2d3b; border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: #2d4459; }
+
+  /* Button Styling */
+  .btn-tac {
+    transition: all 0.18s ease;
+    cursor: pointer;
+  }
+  .btn-tac:active { transform: scale(0.97); }
+</style>
+</head>
+<body class="selection:bg-emerald-500/30 selection:text-emerald-200">
+<div class="crt-overlay" aria-hidden="true"></div>
+
+<!-- Toast Notification Container -->
+<div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-[1000] flex flex-col gap-2 items-center pointer-events-none w-[92vw] max-w-md"></div>
+
+<!-- =========================================================================
+     VIEW 1: LOBBY / BRIEFING SCREEN
+     ========================================================================= -->
+<section id="lobbyView" class="min-h-screen flex flex-col justify-between p-4 sm:p-6 lg:p-8 relative z-10">
+  <!-- Top Header -->
+  <header class="max-w-6xl w-full mx-auto flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-emerald-500/20">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-400/40 flex items-center justify-center shadow-[0_0_15px_rgba(34,255,136,0.2)]">
+        <svg class="w-5 h-5 text-[#22ff88]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="M9 12l2 2 4-4"/>
+        </svg>
+      </div>
+      <div>
+        <div class="font-mono-tech text-sm sm:text-base font-bold tracking-wider text-[#22ff88] glow-green">POL-NET // NODE 09</div>
+        <div class="font-mono-tech text-[11px] text-slate-400 tracking-widest uppercase">Emergency Backup Intranet · P2P WebRTC</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="font-mono-tech text-[11px] px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-400/30 text-[#ffb020] flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-[#ffb020] pulse-dot"></span>
+        GRID STATUS: BLACKOUT
+      </span>
+      <button id="lobbyAudioBtn" type="button" class="btn-tac font-mono-tech text-xs px-3 py-1.5 rounded-lg bg-[#0d131a] border border-slate-700 text-slate-300 hover:border-emerald-400/50 hover:text-white">
+        🔊 SFX: ON
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Briefing Content -->
+  <main class="max-w-6xl w-full mx-auto my-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <!-- Left Column: Story Hook & Preview Feed -->
+    <div class="lg:col-span-7 flex flex-col gap-5">
+      <div class="tac-panel rounded-2xl p-5 sm:p-6 relative overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span class="font-mono-tech text-xs font-bold px-2.5 py-1 rounded-md bg-rose-500/15 border border-rose-500/40 text-[#ff3344] tracking-wider">
+            ● DEAD-MAN'S SWITCH TRIGGERED
+          </span>
+          <span class="font-mono-tech text-xs text-slate-400">CASE FILE #409-B</span>
+        </div>
+        <h1 class="font-mono-tech text-2xl sm:text-4xl font-extrabold tracking-tight text-white mb-3">
+          POL-NET <span class="text-[#22ff88] glow-green">// BLACKOUT</span>
+        </h1>
+        <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-4">
+          <strong class="text-[#ffb020] font-mono-tech">02:14 AM.</strong> Citywide power grid failure. Senior Detective <strong class="text-white">Maya Vance</strong> vanished mid-shift while investigating municipal precinct corruption. Before her signal flatlined, her dead-man's switch dumped encrypted evidence cache <strong class="text-[#22ff88] font-mono-tech">#409-B</strong> into emergency Node 09.
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono-tech text-xs">
+          <div class="rounded-xl bg-[#070a0d]/80 border border-slate-800 p-3">
+            <div class="text-slate-400 mb-1">AUTO-PURGE</div>
+            <div class="text-[#ff3344] font-bold text-sm">60:00 TIMER</div>
+          </div>
+          <div class="rounded-xl bg-[#070a0d]/80 border border-slate-800 p-3">
+            <div class="text-slate-400 mb-1">ARCHITECTURE</div>
+            <div class="text-[#22ff88] font-bold text-sm">ZERO-LOGIN P2P</div>
+          </div>
+          <div class="rounded-xl bg-[#070a0d]/80 border border-slate-800 p-3">
+            <div class="text-slate-400 mb-1">MULTI-TAB SYNC</div>
+            <div class="text-[#ffb020] font-bold text-sm">1–4 ANALYSTS</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Camera / Encrypted Waveform Preview -->
+      <div class="tac-panel rounded-2xl p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <span class="font-mono-tech text-xs text-slate-400 uppercase tracking-wider">Local Uplink Preview</span>
+          <span id="lobbyMediaStatus" class="font-mono-tech text-[11px] text-[#22ff88]">ENCRYPTED WAVEFORM READY</span>
+        </div>
+        <div class="relative rounded-xl overflow-hidden bg-[#05080b] border border-slate-800 aspect-video max-h-[260px] w-full flex items-center justify-center">
+          <video id="lobbyVideo" autoplay playsinline muted class="hidden w-full h-full object-cover scale-x-[-1]"></video>
+          <canvas id="lobbyAvatarCanvas" class="w-full h-full block"></canvas>
+          <div class="absolute top-3 left-3 font-mono-tech text-[11px] px-2.5 py-1 rounded-md bg-black/70 border border-emerald-500/30 text-[#22ff88]">
+            UPLINK: <span id="lobbyPreviewTag">AGENT_KESTREL</span>
+          </div>
+          <div class="absolute bottom-3 right-3 flex gap-2">
+            <button id="lobbyCamToggle" type="button" class="btn-tac font-mono-tech text-xs px-3 py-2 rounded-lg bg-black/80 border border-slate-600 text-slate-200 hover:border-emerald-400">
+              📷 CAM: OFF
+            </button>
+            <button id="lobbyMicToggle" type="button" class="btn-tac font-mono-tech text-xs px-3 py-2 rounded-lg bg-black/80 border border-slate-600 text-slate-200 hover:border-emerald-400">
+              🎙️ MIC: OFF
+            </button>
+          </div>
+        </div>
+        <p class="text-[11px] font-mono-tech text-slate-400">
+          * Camera &amp; microphone are optional. If unavailable or denied, POL-NET automatically routes an encrypted tactical waveform avatar.
+        </p>
+      </div>
+    </div>
+
+    <!-- Right Column: Terminal Login Form -->
+    <div class="lg:col-span-5 tac-panel rounded-2xl p-5 sm:p-6 flex flex-col gap-5">
+      <div>
+        <div class="font-mono-tech text-xs text-[#22ff88] tracking-widest uppercase mb-1">STEP 1 // AUTHENTICATE</div>
+        <h2 class="text-xl font-bold text-white">Node 09 Terminal Access</h2>
+      </div>
+
+      <form id="lobbyForm" class="flex flex-col gap-4">
+        <!-- Codename -->
+        <div>
+          <label for="codenameInput" class="block font-mono-tech text-xs text-slate-400 uppercase mb-1.5">Agent Codename</label>
+          <input id="codenameInput" type="text" maxlength="20" required
+            class="w-full rounded-xl bg-[#070a0d] border border-slate-700 focus:border-[#22ff88] px-3.5 py-3 font-mono-tech text-sm text-white outline-none transition"
+            placeholder="AGENT_KESTREL">
+        </div>
+
+        <!-- Room Code -->
+        <div>
+          <label for="roomCodeInput" class="block font-mono-tech text-xs text-slate-400 uppercase mb-1.5">
+            Encrypted Room Channel (Syncs via URL #Hash)
+          </label>
+          <div class="flex gap-2">
+            <input id="roomCodeInput" type="text" maxlength="24" required
+              class="flex-1 min-w-0 rounded-xl bg-[#070a0d] border border-slate-700 focus:border-[#22ff88] px-3.5 py-3 font-mono-tech text-sm text-[#22ff88] uppercase outline-none transition"
+              placeholder="NODE-409B">
+            <button id="randomizeRoomBtn" type="button" title="Generate Random Channel"
+              class="btn-tac px-3.5 rounded-xl bg-[#121b24] border border-slate-700 hover:border-[#22ff88] text-slate-200 font-mono-tech text-xs">
+              🎲 NEW
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1.5">
+            Open the same link in a second browser tab to test instant P2P video, chat &amp; puzzle sync.
+          </p>
+        </div>
+
+        <!-- Role Selector -->
+        <div>
+          <label class="block font-mono-tech text-xs text-slate-400 uppercase mb-2">Assigned Terminal Specialty</label>
+          <div id="roleGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button type="button" data-role="Solo / All Terminals"
+              class="role-btn btn-tac text-left p-3 rounded-xl border border-[#22ff88] bg-emerald-500/15 transition">
+              <div class="font-mono-tech text-xs font-bold text-[#22ff88]">Solo / All Terminals</div>
+              <div class="text-[11px] text-slate-300 mt-0.5">Full access + AI Dispatch</div>
+            </button>
+            <button type="button" data-role="CCTV & Forensics"
+              class="role-btn btn-tac text-left p-3 rounded-xl border border-slate-700 bg-[#070a0d] hover:border-slate-500 transition">
+              <div class="font-mono-tech text-xs font-bold text-white">CCTV &amp; Forensics</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Garage Cam #04 Specialist</div>
+            </button>
+            <button type="button" data-role="Signals & Wiretap"
+              class="role-btn btn-tac text-left p-3 rounded-xl border border-slate-700 bg-[#070a0d] hover:border-slate-500 transition">
+              <div class="font-mono-tech text-xs font-bold text-white">Signals &amp; Wiretap</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">RF Spectrogram Tuner</div>
+            </button>
+            <button type="button" data-role="Database & Decryption"
+              class="role-btn btn-tac text-left p-3 rounded-xl border border-slate-700 bg-[#070a0d] hover:border-slate-500 transition">
+              <div class="font-mono-tech text-xs font-bold text-white">Database &amp; Decryption</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Suspect Files &amp; Warrant</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Connect CTA -->
+        <button id="connectBtn" type="submit"
+          class="btn-tac mt-2 w-full py-4 rounded-xl bg-[#22ff88] hover:bg-[#3bff98] text-[#050b08] font-mono-tech font-extrabold text-sm sm:text-base tracking-wider shadow-[0_0_25px_rgba(34,255,136,0.35)] flex items-center justify-center gap-2">
+          <span>▶ CONNECT TO NODE 09</span>
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <footer class="max-w-6xl w-full mx-auto pt-4 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 font-mono-tech text-[11px] text-slate-500">
+    <span>OPEN-SOURCE CASE ENGINE PROTOTYPE · BASED ON ANRUF.ORG ZERO-TURN P2P</span>
+    <span>CASE #409-B // CLASSIFIED</span>
+  </footer>
+</section>
+
+<!-- =========================================================================
+     VIEW 2: MAIN GAME ROOM (VIDEO CALL + EVIDENCE OS + COMMS)
+     ========================================================================= -->
+<section id="roomView" class="hidden min-h-screen flex-col relative z-10">
+  <!-- Sabotage Alert Banner (Hidden until triggered) -->
+  <div id="sabotageBanner" class="hidden bg-rose-950/95 border-b border-rose-500 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5 font-mono-tech text-xs sm:text-sm font-bold text-[#ff3344] glow-crimson">
+      <span class="w-2.5 h-2.5 rounded-full bg-[#ff3344] pulse-dot"></span>
+      <span>⚠️ INTRUSION DETECTED — MOLE ON SERVER! COMMS &amp; VIDEO FEED COMPROMISED!</span>
+    </div>
+    <button id="resyncTerminalBtn" type="button"
+      class="btn-tac font-mono-tech text-xs font-bold px-4 py-1.5 rounded-lg bg-[#ff3344] hover:bg-rose-500 text-white shadow-[0_0_15px_rgba(255,51,68,0.6)]">
+      ⚡ RE-SYNC TERMINAL
+    </button>
+  </div>
+
+  <!-- Top Bar -->
+  <header class="bg-[#0a0f15]/95 border-b border-emerald-500/20 px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 sticky top-0 z-30 backdrop-blur">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="font-mono-tech font-extrabold text-sm sm:text-base text-[#22ff88] glow-green whitespace-nowrap">
+        POL-NET // NODE 09
+      </div>
+      <span class="hidden sm:inline-block text-slate-600">|</span>
+      <span id="roomCaseBadge" class="font-mono-tech text-[11px] px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 truncate">
+        CASE #409-B · ACTIVE
+      </span>
+      <span id="roomChannelBadge" class="hidden md:inline-block font-mono-tech text-[11px] text-slate-400">
+        CH: <strong class="text-slate-200">NODE-409B</strong>
+      </span>
+    </div>
+
+    <!-- Center Timer & Peers -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <div class="flex items-center gap-2 px-3 py-1 rounded-lg bg-rose-500/10 border border-rose-500/35">
+        <span class="font-mono-tech text-[10px] text-rose-300 hidden sm:inline">AUTO-PURGE</span>
+        <span id="purgeTimerDisplay" class="font-mono-tech text-sm sm:text-base font-extrabold text-[#ff3344] glow-crimson tracking-wider">60:00</span>
+      </div>
+      <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#121b24] border border-slate-700 font-mono-tech text-xs text-slate-200" title="Connected P2P Analysts">
+        <span class="w-2 h-2 rounded-full bg-[#22ff88] pulse-dot"></span>
+        <span id="peerCountLabel">1 AGENT</span>
+      </div>
+    </div>
+
+    <!-- Right Actions -->
+    <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+      <button id="inviteAgentBtn" type="button" class="btn-tac font-mono-tech text-xs px-3 py-1.5 rounded-lg bg-[#22ff88]/15 border border-[#22ff88]/40 text-[#22ff88] hover:bg-[#22ff88]/25">
+        + INVITE AGENT
+      </button>
+      <button id="dispatchHintBtn" type="button" class="btn-tac font-mono-tech text-xs px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/40 text-[#ffb020] hover:bg-amber-500/25">
+        ? DISPATCH HINT
+      </button>
+      <button id="roomAudioBtn" type="button" class="btn-tac font-mono-tech text-xs px-2.5 py-1.5 rounded-lg bg-[#121b24] border border-slate-700 text-slate-300 hover:text-white" title="Toggle Sound Effects">
+        🔊
+      </button>
+      <button id="disconnectBtn" type="button" class="btn-tac font-mono-tech text-xs px-2.5 py-1.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-300 hover:bg-rose-500/25" title="Disconnect">
+        ✕
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace Grid -->
+  <div class="flex-1 p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 max-w-[1600px] w-full mx-auto">
+
+    <!-- LEFT COLUMN: P2P VIDEO CALL GRID (3 cols on lg) -->
+    <aside class="lg:col-span-3 flex flex-col gap-3">
+      <div class="tac-panel rounded-2xl p-3 flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="font-mono-tech text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-[#22ff88]"></span>
+            P2P VIDEO UPLINK
+          </div>
+          <button id="triggerPhantomBtn" type="button" class="btn-tac font-mono-tech text-[10px] px-2 py-1 rounded bg-amber-500/15 border border-amber-500/35 text-[#ffb020] hover:bg-amber-500/25" title="Replay or trigger the Phantom Caller intercept">
+            📡 INTERCEPT
+          </button>
+        </div>
+
+        <!-- Video Tiles Container -->
+        <div id="videoGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+          <!-- Local Agent Tile -->
+          <div id="localTile" class="relative rounded-xl overflow-hidden bg-[#05080b] border border-emerald-500/35 aspect-video flex items-center justify-center transition-all">
+            <video id="localVideo" autoplay playsinline muted class="hidden w-full h-full object-cover scale-x-[-1]"></video>
+            <canvas id="localAvatarCanvas" class="w-full h-full block"></canvas>
+            <!-- Sabotage Hidden Hex Overlay -->
+            <div id="localGlitchHex" class="hidden absolute inset-0 bg-rose-950/55 flex flex-col items-center justify-center pointer-events-none select-none z-20">
+              <div class="font-mono-tech text-[10px] text-rose-300 tracking-widest mb-1">SIGNAL HIJACKED // PACKET LEAK</div>
+              <div class="font-mono-tech text-xl font-extrabold tracking-[0.28em] text-[#ff3344] glow-crimson bg-black/75 px-3 py-1 rounded border border-rose-500/50">
+                48 41 4C 45
+              </div>
+              <div class="font-mono-tech text-[9px] text-amber-300 mt-1 opacity-90">[HEX-ASCII CLUE DETECTED]</div>
+            </div>
+            <div class="absolute top-2 left-2 font-mono-tech text-[10px] px-2 py-0.5 rounded bg-black/75 border border-emerald-500/30 text-[#22ff88] z-10">
+              <span id="localTileName">YOU</span> · <span id="localTileRole" class="text-slate-300">SOLO</span>
+            </div>
+            <div class="absolute bottom-2 right-2 flex gap-1.5 z-10">
+              <button id="inCallCamBtn" type="button" class="btn-tac font-mono-tech text-[10px] px-2 py-1 rounded bg-black/80 border border-slate-600 text-slate-200 hover:border-emerald-400">📷</button>
+              <button id="inCallMicBtn" type="button" class="btn-tac font-mono-tech text-[10px] px-2 py-1 rounded bg-black/80 border border-slate-600 text-slate-200 hover:border-emerald-400">🎙️</button>
+            </div>
+          </div>
+
+          <!-- Dynamic Remote Peer Tiles & Phantom Caller Tile will be injected here -->
+        </div>
+
+        <!-- Phantom Caller Interactive Controls (shown only while Phantom Caller is active) -->
+        <div id="phantomControls" class="hidden rounded-xl bg-amber-950/35 border border-amber-500/45 p-3 flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="font-mono-tech text-[10px] font-bold text-[#ffb020] tracking-wider">LIVE INTERCEPT SUBTITLES</span>
+            <span id="phantomCountdown" class="font-mono-tech text-[10px] text-rose-400">SIGNAL WEAK</span>
+          </div>
+          <p id="phantomSubtitle" class="font-mono-tech text-xs text-amber-100 leading-relaxed min-h-[2.6rem]">
+            "...can you hear me?! I don't have much time—Vance hid the trail in Garage Cam 04..."
+          </p>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="phantomCloserBtn" type="button" class="btn-tac font-mono-tech text-[11px] font-bold py-2 px-2 rounded-lg bg-amber-500/20 border border-amber-400/50 text-[#ffb020] hover:bg-amber-500/35">
+              🔍 HOLD NOTE CLOSER
+            </button>
+            <button id="phantomMoleBtn" type="button" class="btn-tac font-mono-tech text-[11px] font-bold py-2 px-2 rounded-lg bg-rose-500/20 border border-rose-400/50 text-rose-300 hover:bg-rose-500/35">
+              🕵️ WHO IS THE MOLE?
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Evidence Locker Quick Summary -->
+      <div class="tac-panel rounded-2xl p-3.5 flex flex-col gap-2.5">
+        <div class="font-mono-tech text-xs font-bold text-slate-300 uppercase tracking-wider">Verified Evidence Cache</div>
+        <div class="grid grid-cols-1 gap-2 font-mono-tech text-xs">
+          <div id="evBadge1" class="flex items-center justify-between px-3 py-2 rounded-lg bg-[#070a0d] border border-slate-800">
+            <span class="text-slate-400">1. BADGE ID</span>
+            <span class="text-slate-500">LOCKED</span>
+          </div>
+          <div id="evBadge2" class="flex items-center justify-between px-3 py-2 rounded-lg bg-[#070a0d] border border-slate-800">
+            <span class="text-slate-400">2. OVERRIDE</span>
+            <span class="text-slate-500">LOCKED</span>
+          </div>
+          <div id="evBadge3" class="flex items-center justify-between px-3 py-2 rounded-lg bg-[#070a0d] border border-slate-800">
+            <span class="text-slate-400">3. WARRANT</span>
+            <span class="text-slate-500">PENDING</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER COLUMN: INTERACTIVE EVIDENCE OS (6 cols on lg) -->
+    <main class="lg:col-span-6 tac-panel rounded-2xl flex flex-col overflow-hidden">
+      <!-- OS Tab Bar -->
+      <nav class="bg-[#080d12] border-b border-emerald-500/20 p-2 grid grid-cols-2 sm:grid-cols-4 gap-1.5" role="tablist">
+        <button type="button" data-tab="dossier" class="os-tab btn-tac font-mono-tech text-[11px] sm:text-xs font-bold py-2.5 px-2 rounded-xl bg-emerald-500/15 border border-[#22ff88]/50 text-[#22ff88]">
+          📁 1. DOSSIER
+        </button>
+        <button type="button" data-tab="cctv" class="os-tab btn-tac font-mono-tech text-[11px] sm:text-xs font-bold py-2.5 px-2 rounded-xl bg-[#0d131a] border border-slate-800 text-slate-400 hover:text-slate-200">
+          📹 2. CCTV CAM
+        </button>
+        <button type="button" data-tab="wiretap" class="os-tab btn-tac font-mono-tech text-[11px] sm:text-xs font-bold py-2.5 px-2 rounded-xl bg-[#0d131a] border border-slate-800 text-slate-400 hover:text-slate-200">
+          📡 3. WIRETAP
+        </button>
+        <button type="button" data-tab="database" class="os-tab btn-tac font-mono-tech text-[11px] sm:text-xs font-bold py-2.5 px-2 rounded-xl bg-[#0d131a] border border-slate-800 text-slate-400 hover:text-slate-200">
+          🗄️ 4. WARRANT
+        </button>
+      </nav>
+
+      <!-- TAB 1: CASE DOSSIER -->
+      <div id="tab-dossier" class="tab-panel p-4 sm:p-5 flex-1 overflow-y-auto flex flex-col gap-4">
+        <div class="rounded-xl bg-[#070a0d] border border-amber-500/30 p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-mono-tech text-xs font-bold text-[#ffb020]">MEMO // DET. MAYA VANCE (DEAD-MAN'S SWITCH)</span>
+            <span class="font-mono-tech text-[10px] text-slate-500">02:13:47 AM</span>
+          </div>
+          <p class="font-mono-tech text-xs sm:text-[13px] text-slate-300 leading-relaxed">
+            "If you're reading this on Node 09, they cut the precinct grid to wipe the corruption audit. Someone inside our own night shift sabotaged Garage Power Relay #4 and is running a 60-minute server purge. Don't trust anyone on the roster. Cross-reference the <span class="text-[#22ff88]">Garage CCTV</span>, tune the <span class="text-[#ffb020]">Wiretap Spectrogram</span>, and file an Emergency Lockout Warrant before the cache is gone."
+          </p>
+        </div>
+
+        <!-- Mission Objectives Checklist -->
+        <div class="rounded-xl bg-[#070a0d] border border-slate-800 p-4">
+          <div class="font-mono-tech text-xs font-bold text-[#22ff88] uppercase tracking-wider mb-3">Mission Objectives (Synced Across Team)</div>
+          <ul class="space-y-2.5 font-mono-tech text-xs">
+            <li id="obj1" class="flex items-start gap-2.5 text-slate-300">
+              <span class="obj-icon text-slate-500">[ ]</span>
+              <span><strong>PUZZLE 1 (CCTV):</strong> Scrub Precinct Garage Cam #04 to the sabotage timestamp, boost Night-Vision contrast, and log the intruder's dropped <strong>Badge ID</strong>.</span>
+            </li>
+            <li id="obj2" class="flex items-start gap-2.5 text-slate-300">
+              <span class="obj-icon text-slate-500">[ ]</span>
+              <span><strong>PUZZLE 2 (WIRETAP):</strong> Tune the RF Spectrogram to the intercepted precinct frequency to decode the mole's <strong>Override Code</strong>.</span>
+            </li>
+            <li id="obj3" class="flex items-start gap-2.5 text-slate-300">
+              <span class="obj-icon text-slate-500">[ ]</span>
+              <span><strong>PUZZLE 3 (WARRANT):</strong> Match the Badge ID &amp; Terminal log in the Suspect Database, then submit the <strong>Emergency Lockout Warrant</strong>.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Precinct Night Shift Roster -->
+        <div>
+          <div class="font-mono-tech text-xs font-bold text-slate-400 uppercase tracking-wider mb-2.5">Precinct Night Shift Roster (00:00 – 06:00)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="dossierRosterGrid"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: CCTV SCRUBBER (PUZZLE 1) -->
+      <div id="tab-cctv" class="tab-panel hidden p-4 sm:p-5 flex-1 overflow-y-auto flex flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-mono-tech text-sm font-bold text-[#22ff88]">PRECINCT GARAGE // CAM #04</h3>
+            <p class="text-xs text-slate-400">Scrub timeline &amp; boost Night-Vision to inspect the power relay sabotage.</p>
+          </div>
+          <span id="cctvStatusChip" class="font-mono-tech text-[11px] px-2.5 py-1 rounded bg-slate-800 text-slate-300">UNVERIFIED</span>
+        </div>
+
+        <!-- Interactive CCTV Canvas -->
+        <div class="relative rounded-xl overflow-hidden bg-black border border-emerald-500/35 aspect-video w-full">
+          <canvas id="cctvCanvas" class="w-full h-full block"></canvas>
+          <div class="absolute top-2.5 right-2.5 flex gap-2">
+            <button id="cctvZoomBtn" type="button" class="btn-tac font-mono-tech text-[11px] px-2.5 py-1 rounded bg-black/80 border border-emerald-500/40 text-[#22ff88] hover:bg-emerald-500/20">
+              🔍 ZOOM: 1X
+            </button>
+          </div>
+        </div>
+
+        <!-- CCTV Controls -->
+        <div class="rounded-xl bg-[#070a0d] border border-slate-800 p-3.5 flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2 font-mono-tech text-xs">
+            <div class="flex items-center gap-2">
+              <button id="cctvPlayBtn" type="button" class="btn-tac px-3 py-1 rounded bg-emerald-500/15 border border-emerald-500/40 text-[#22ff88]">▶ PLAY</button>
+              <span class="text-slate-400">TIMESTAMP:</span>
+              <span id="cctvTimeReadout" class="text-white font-bold text-sm">01:55:00 AM</span>
+            </div>
+            <span class="text-[11px] text-slate-500">01:55 – 02:15 AM</span>
+          </div>
+          <input id="cctvTimeSlider" type="range" min="0" max="1200" value="0" step="1" class="tac-slider w-full">
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div>
+              <div class="flex justify-between font-mono-tech text-[11px] mb-1">
+                <span class="text-slate-400">NIGHT-VISION / CONTRAST BOOST</span>
+                <span id="cctvContrastVal" class="text-[#22ff88]">10%</span>
+              </div>
+              <input id="cctvContrastSlider" type="range" min="0" max="100" value="10" class="tac-slider w-full">
+            </div>
+            <form id="cctvVerifyForm" class="flex items-end gap-2">
+              <div class="flex-1 min-w-0">
+                <label class="block font-mono-tech text-[10px] text-slate-400 uppercase mb-1">Log Dropped Badge ID</label>
+                <input id="cctvBadgeInput" type="text" maxlength="8" placeholder="e.g. 1234"
+                  class="w-full rounded-lg bg-[#0d131a] border border-slate-700 focus:border-[#22ff88] px-3 py-1.5 font-mono-tech text-xs text-white outline-none">
+              </div>
+              <button type="submit" class="btn-tac font-mono-tech text-xs font-bold px-3.5 py-2 rounded-lg bg-[#22ff88] text-[#050b08] hover:bg-emerald-300 whitespace-nowrap">
+                LOG EVIDENCE
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: WIRETAP SPECTROGRAM (PUZZLE 2) -->
+      <div id="tab-wiretap" class="tab-panel hidden p-4 sm:p-5 flex-1 overflow-y-auto flex flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-mono-tech text-sm font-bold text-[#ffb020]">RF WIRETAP // SPECTROGRAM TUNER</h3>
+            <p class="text-xs text-slate-400">Tune precinct radio band (88.0 – 108.0 MHz) to isolate the encrypted mole transmission.</p>
+          </div>
+          <span id="wiretapStatusChip" class="font-mono-tech text-[11px] px-2.5 py-1 rounded bg-slate-800 text-slate-300">SCANNING</span>
+        </div>
+
+        <!-- Live Oscilloscope / Spectrogram Canvas -->
+        <div class="relative rounded-xl overflow-hidden bg-[#04070a] border border-amber-500/35 h-44 sm:h-52 w-full">
+          <canvas id="wiretapCanvas" class="w-full h-full block"></canvas>
+          <div class="absolute top-2.5 left-3 font-mono-tech text-xs px-2.5 py-1 rounded bg-black/75 border border-amber-500/35 text-[#ffb020]">
+            FREQ: <strong id="freqReadout" class="text-base">94.2</strong> MHz
+          </div>
+          <div class="absolute top-2.5 right-3 font-mono-tech text-xs px-2.5 py-1 rounded bg-black/75 border border-slate-700 text-slate-300">
+            LOCK: <strong id="signalLockPct" class="text-rose-400">8%</strong>
+          </div>
+        </div>
+
+        <!-- Tuner Controls -->
+        <div class="rounded-xl bg-[#070a0d] border border-slate-800 p-3.5 flex flex-col gap-3">
+          <div class="flex items-center gap-2">
+            <button id="freqDownBtn" type="button" class="btn-tac font-mono-tech text-xs px-3 py-1.5 rounded-lg bg-[#121b24] border border-slate-700 hover:border-amber-400 text-slate-200">-0.1</button>
+            <input id="freqSlider" type="range" min="880" max="1080" value="942" step="1" class="tac-slider tac-slider-amber flex-1">
+            <button id="freqUpBtn" type="button" class="btn-tac font-mono-tech text-xs px-3 py-1.5 rounded-lg bg-[#121b24] border border-slate-700 hover:border-amber-400 text-slate-200">+0.1</button>
+            <button id="listenRadioBtn" type="button" class="btn-tac font-mono-tech text-xs px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/40 text-[#ffb020]">
+              🎧 AUDIO: OFF
+            </button>
+          </div>
+
+          <!-- Decoded Transcript Box -->
+          <div class="rounded-lg bg-[#05080b] border border-slate-800 p-3 font-mono-tech text-xs">
+            <div class="text-[10px] text-slate-500 uppercase mb-1.5">LIVE AUDIO DECODER TRANSCRIPT</div>
+            <div id="wiretapTranscript" class="text-slate-400 leading-relaxed min-h-[4.5rem]">
+              [STATIC NOISE — NO CARRIER LOCKED. TUNE TO INTERCEPTED FREQUENCY...]
+            </div>
+          </div>
+
+          <!-- Log Override Phrase -->
+          <form id="wiretapVerifyForm" class="flex flex-wrap sm:flex-nowrap items-end gap-2">
+            <div class="flex-1 min-w-[160px]">
+              <label class="block font-mono-tech text-[10px] text-slate-400 uppercase mb-1">Log Intercepted Override Phrase</label>
+              <input id="overrideCodeInput" type="text" maxlength="20" placeholder="e.g. PROTOCOL-00"
+                class="w-full rounded-lg bg-[#0d131a] border border-slate-700 focus:border-[#ffb020] px-3 py-2 font-mono-tech text-xs text-white uppercase outline-none">
+            </div>
+            <button type="submit" class="btn-tac font-mono-tech text-xs font-bold px-4 py-2 rounded-lg bg-[#ffb020] text-[#050b08] hover:bg-amber-300 whitespace-nowrap">
+              LOCK OVERRIDE
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- TAB 4: SUSPECT DATABASE & WARRANT SUBMISSION (PUZZLE 3) -->
+      <div id="tab-database" class="tab-panel hidden p-4 sm:p-5 flex-1 overflow-y-auto flex flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-mono-tech text-sm font-bold text-[#22ff88]">SUSPECT DATABASE &amp; LOCKOUT WARRANT</h3>
+            <p class="text-xs text-slate-400">Cross-reference personnel records and submit all 3 verified parameters to expel the mole.</p>
+          </div>
+          <input id="suspectSearchInput" type="text" placeholder="Filter name / badge / terminal..."
+            class="rounded-lg bg-[#070a0d] border border-slate-700 focus:border-[#22ff88] px-3 py-1.5 font-mono-tech text-xs text-white outline-none w-full sm:w-56">
+        </div>
+
+        <!-- Suspect Cards -->
+        <div id="suspectCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+        <!-- Emergency Warrant Submission Form -->
+        <form id="warrantForm" class="rounded-xl bg-[#070a0d] border border-emerald-500/35 p-4 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <span class="font-mono-tech text-xs font-bold text-[#22ff88] tracking-wider">⚡ EMERGENCY LOCKOUT &amp; EVIDENCE UPLOAD</span>
+            <span id="warrantFeedback" class="font-mono-tech text-[11px] text-rose-400"></span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block font-mono-tech text-[10px] text-slate-400 uppercase mb-1">Suspect Name</label>
+              <input id="warrantNameInput" type="text" required placeholder="Full Name"
+                class="w-full rounded-lg bg-[#0d131a] border border-slate-700 focus:border-[#22ff88] px-3 py-2 font-mono-tech text-xs text-white outline-none">
+            </div>
+            <div>
+              <label class="block font-mono-tech text-[10px] text-slate-400 uppercase mb-1">Verified Badge ID</label>
+              <input id="warrantBadgeInput" type="text" required placeholder="4-digit ID"
+                class="w-full rounded-lg bg-[#0d131a] border border-slate-700 focus:border-[#22ff88] px-3 py-2 font-mono-tech text-xs text-white outline-none">
+            </div>
+            <div>
+              <label class="block font-mono-tech text-[10px] text-slate-400 uppercase mb-1">Override Code</label>
+              <input id="warrantOverrideInput" type="text" required placeholder="OVERRIDE PHRASE"
+                class="w-full rounded-lg bg-[#0d131a] border border-slate-700 focus:border-[#22ff88] px-3 py-2 font-mono-tech text-xs text-white uppercase outline-none">
+            </div>
+          </div>
+          <button type="submit"
+            class="btn-tac w-full py-3 rounded-xl bg-[#22ff88] hover:bg-emerald-300 text-[#050b08] font-mono-tech font-extrabold text-xs sm:text-sm tracking-wider shadow-[0_0_20px_rgba(34,255,136,0.3)]">
+            🔒 EXECUTE LOCKOUT &amp; UPLOAD CACHE #409-B
+          </button>
+        </form>
+      </div>
+    </main>
+
+    <!-- RIGHT COLUMN: ENCRYPTED COMMS & SYSTEM LOG (3 cols on lg) -->
+    <aside class="lg:col-span-3 tac-panel rounded-2xl flex flex-col overflow-hidden h-[420px] lg:h-auto lg:max-h-[calc(100vh-110px)]">
+      <div class="bg-[#080d12] border-b border-emerald-500/20 px-3.5 py-2.5 flex items-center justify-between">
+        <div>
+          <div class="font-mono-tech text-xs font-bold text-[#22ff88]">ENCRYPTED COMMS</div>
+          <div class="font-mono-tech text-[10px] text-slate-400">P2P DataChannel + Dispatch</div>
+        </div>
+        <span class="font-mono-tech text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">AES-256</span>
+      </div>
+
+      <!-- Messages List -->
+      <div id="commsFeed" class="flex-1 overflow-y-auto p-3 flex flex-col gap-2.5 text-xs"></div>
+
+      <!-- Chat Input -->
+      <form id="commsForm" class="p-2.5 border-t border-slate-800 bg-[#080d12] flex gap-2">
+        <input id="commsInput" type="text" maxlength="240" autocomplete="off" placeholder="Transmit to team..."
+          class="flex-1 min-w-0 rounded-lg bg-[#0d131a] border border-slate-700 focus:border-[#22ff88] px-3 py-2 font-mono-tech text-xs text-white outline-none">
+        <button type="submit" class="btn-tac px-3 py-2 rounded-lg bg-[#22ff88]/20 border border-[#22ff88]/50 text-[#22ff88] font-mono-tech text-xs font-bold hover:bg-[#22ff88]/30">
+          SEND
+        </button>
+      </form>
+    </aside>
+  </div>
+</section>
+
+<!-- =========================================================================
+     VIEW 3: VIRAL CASE-CLOSED MODAL ("REDACTED CLEARANCE DOSSIER")
+     ========================================================================= -->
+<div id="victoryModal" class="hidden fixed inset-0 z-[200] bg-black/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+  <div class="tac-panel rounded-2xl max-w-2xl w-full p-5 sm:p-6 flex flex-col gap-4 border-[#22ff88]/60 shadow-[0_0_50px_rgba(34,255,136,0.2)]">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-500/20 pb-3">
+      <div>
+        <div class="font-mono-tech text-xs font-bold text-[#22ff88] tracking-widest uppercase">MOLE EXPELLED · EVIDENCE UPLOADED</div>
+        <h2 class="font-mono-tech text-xl sm:text-2xl font-extrabold text-white mt-0.5">CLEARANCE GRANTED // CASE #409-B CLOSED</h2>
+      </div>
+      <span id="victoryTimeBadge" class="font-mono-tech text-sm font-bold px-3 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/50 text-[#22ff88]">
+        TIME: 00:00
+      </span>
+    </div>
+
+    <p class="text-sm text-slate-300 leading-relaxed">
+      Deputy Chief <strong class="text-white">Marcus Hale</strong> (Badge <span class="font-mono-tech text-[#22ff88]">#7742</span>) has been locked out of Node 09 using override phrase <span class="font-mono-tech text-[#ffb020]">BLACKOUT-09</span>. Detective Maya Vance's corruption audit has been transmitted to Internal Affairs before the auto-purge could complete.
+    </p>
+
+    <!-- Downloadable Redacted Clearance Dossier Canvas -->
+    <div class="rounded-xl overflow-hidden border border-emerald-500/40 bg-[#05080b]">
+      <canvas id="dossierBadgeCanvas" width="800" height="440" class="w-full h-auto block"></canvas>
+    </div>
+
+    <!-- Viral Share Actions -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <button id="downloadDossierBtn" type="button"
+        class="btn-tac py-3 px-4 rounded-xl bg-[#22ff88] hover:bg-emerald-300 text-[#050b08] font-mono-tech font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2">
+        ⬇ DOWNLOAD DOSSIER PNG
+      </button>
+      <button id="copySocialPostBtn" type="button"
+        class="btn-tac py-3 px-4 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/50 text-[#ffb020] font-mono-tech font-bold text-xs sm:text-sm flex items-center justify-center gap-2">
+        📋 COPY SECRETIVE SOCIAL POST
+      </button>
+    </div>
+
+    <div class="flex justify-end pt-1">
+      <button id="closeVictoryBtn" type="button" class="btn-tac font-mono-tech text-xs text-slate-400 hover:text-white px-3 py-1.5">
+        RETURN TO NODE 09
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================================
+   POL-NET // BLACKOUT (Case #409-B)
+   Zero-Login P2P Video Call + Interactive Exit Game Engine
+   ============================================================================ */
+(() => {
+  'use strict';
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  /* --------------------------------------------------------------------------
+     1. CASE DATA & SUSPECT ROSTER
+     -------------------------------------------------------------------------- */
+  const SUSPECTS = [
+    {
+      id: 'rostova',
+      name: 'Sgt. Elena Rostova',
+      badge: '4419',
+      clearance: 'L3 — Patrol Ops',
+      terminal: 'Terminal A',
+      alibi: 'Logged on perimeter patrol at East Gate at 02:02 AM (verified by bodycam).',
+      notes: 'No administrative access to Node 09 purge protocols.'
+    },
+    {
+      id: 'chen',
+      name: 'Lt. David Chen',
+      badge: '5803',
+      clearance: 'L4 — Night Watch',
+      terminal: 'Terminal C',
+      alibi: 'Continuous voice presence on Dispatch Channel 1 from 01:45 AM to 02:15 AM.',
+      notes: 'Flagged early voltage drops on municipal grid.'
+    },
+    {
+      id: 'hale',
+      name: 'Deputy Chief Marcus Hale',
+      badge: '7742',
+      clearance: 'L5 — Precinct Admin',
+      terminal: 'Terminal B',
+      alibi: 'Claims he remained locked in 4th-floor office during blackout (UNVERIFIED).',
+      notes: 'Holds master purge credentials. Terminal B edited 02:00 AM server logs.'
+    },
+    {
+      id: 'jvance',
+      name: 'Tech Spec. Jonah Vance',
+      badge: '6120',
+      clearance: 'L2 — Server Maint.',
+      terminal: 'Server Bay',
+      alibi: 'Signed maintenance log at 01:40 AM; keycard swiped out of building at 01:50 AM.',
+      notes: 'Cousin of Det. Maya Vance; built the Node 09 backup relay.'
+    }
+  ];
+
+  const CODENAMES = ['AGENT_KESTREL', 'AGENT_VORTEX', 'AGENT_CIPHER', 'AGENT_SPECTER', 'AGENT_LYNX', 'AGENT_NOVA'];
+
+  /* --------------------------------------------------------------------------
+     2. APPLICATION STATE
+     -------------------------------------------------------------------------- */
+  const STATE = {
+    myId: 'ag-' + Math.random().toString(36).slice(2, 10),
+    codename: CODENAMES[Math.floor(Math.random() * CODENAMES.length)],
+    roomCode: 'NODE-409B',
+    role: 'Solo / All Terminals',
+    inRoom: false,
+    sfxMuted: false,
+
+    // Local Media
+    localStream: null,
+    camOn: false,
+    micOn: false,
+
+    // P2P Networking (BroadcastChannel + WebRTC)
+    bc: null,
+    peers: new Map(), // peerId -> { id, codename, role, pc, dc, tile, canvas, video, remoteStream }
+
+    // Game Progress (Synced across P2P)
+    purgeSecondsLeft: 3600,
+    startTimestamp: null,
+    solvedTimeStr: null,
+    puzzles: {
+      cctvSolved: false,
+      wiretapSolved: false,
+      warrantSolved: false
+    },
+    sabotageTriggered: false,
+    sabotageActive: false,
+    sabotageCleared: false,
+
+    // Phantom Caller NPC
+    phantomActive: false,
+    phantomZoomed: false,
+    phantomTimer: null,
+    phantomAutoTimeout: null,
+    phantomCanvas: null,
+
+    // CCTV State
+    cctvTime: 0, // 0..1200 seconds (01:55:00 to 02:15:00; 02:04:00 = 540s)
+    cctvContrast: 10,
+    cctvZoom: false,
+    cctvPlaying: false,
+
+    // Wiretap State
+    freqTenths: 942, // 94.2 MHz (Target = 1048 -> 104.8 MHz)
+    radioAudioOn: false,
+    radioNodes: null,
+
+    // Intervals
+    timerInt: null,
+    animRaf: null
+  };
+
+  /* --------------------------------------------------------------------------
+     3. WEB AUDIO API SYNTHESIZER (ZERO EXTERNAL AUDIO FILES)
+     -------------------------------------------------------------------------- */
+  let audioCtx = null;
+  function getAudioCtx() {
+    if (!audioCtx) {
+      try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch {}
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playSfx(type) {
+    if (STATE.sfxMuted) return;
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    try {
+      if (type === 'click') {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(760, now);
+        osc.frequency.exponentialRampToValueAtTime(320, now + 0.045);
+        g.gain.setValueAtTime(0.06, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        osc.connect(g).connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.055);
+      } else if (type === 'chime') {
+        [523.25, 659.25, 783.99].forEach((f, i) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = f;
+          g.gain.setValueAtTime(0.001, now + i * 0.09);
+          g.gain.linearRampToValueAtTime(0.07, now + i * 0.09 + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.32);
+          osc.connect(g).connect(ctx.destination);
+          osc.start(now + i * 0.09);
+          osc.stop(now + i * 0.09 + 0.35);
+        });
+      } else if (type === 'incoming') {
+        [880, 1174.66, 880, 1174.66].forEach((f, i) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.value = f;
+          g.gain.setValueAtTime(0.035, now + i * 0.14);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.11);
+          osc.connect(g).connect(ctx.destination);
+          osc.start(now + i * 0.14);
+          osc.stop(now + i * 0.14 + 0.12);
+        });
+      } else if (type === 'static') {
+        const bufferSize = ctx.sampleRate * 0.35;
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * 0.35;
+        const src = ctx.createBufferSource();
+        src.buffer = buffer;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 1400;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.11, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        src.connect(filter).connect(g).connect(ctx.destination);
+        src.start(now);
+      } else if (type === 'alert') {
+        for (let i = 0; i < 3; i++) {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(420, now + i * 0.28);
+          osc.frequency.linearRampToValueAtTime(640, now + i * 0.28 + 0.18);
+          g.gain.setValueAtTime(0.07, now + i * 0.28);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.28 + 0.24);
+          osc.connect(g).connect(ctx.destination);
+          osc.start(now + i * 0.28);
+          osc.stop(now + i * 0.28 + 0.25);
+        }
+      } else if (type === 'footsteps') {
+        [0, 0.24, 0.48, 0.72].forEach(delay => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(115, now + delay);
+          osc.frequency.exponentialRampToValueAtTime(40, now + delay + 0.09);
+          g.gain.setValueAtTime(0.18, now + delay);
+          g.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.1);
+          osc.connect(g).connect(ctx.destination);
+          osc.start(now + delay);
+          osc.stop(now + delay + 0.11);
+        });
+      } else if (type === 'victory') {
+        [261.63, 329.63, 392.0, 523.25, 659.25].forEach((f, i) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.value = f;
+          g.gain.setValueAtTime(0.001, now + i * 0.08);
+          g.gain.linearRampToValueAtTime(0.08, now + i * 0.08 + 0.05);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 1.4);
+          osc.connect(g).connect(ctx.destination);
+          osc.start(now + i * 0.08);
+          osc.stop(now + i * 0.08 + 1.45);
+        });
+      }
+    } catch {}
+  }
+
+  /* Continuous Radio Static / Signal Lock Audio for Wiretap */
+  function updateRadioAudio() {
+    if (!STATE.radioAudioOn || STATE.sfxMuted || !STATE.inRoom) {
+      stopRadioAudio();
+      return;
+    }
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+
+    if (!STATE.radioNodes) {
+      // Create looping noise buffer + carrier tone oscillator
+      const buf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      const noise = ctx.createBufferSource();
+      noise.buffer = buf;
+      noise.loop = true;
+
+      const noiseFilter = ctx.createBiquadFilter();
+      noiseFilter.type = 'bandpass';
+      noiseFilter.frequency.value = 1100;
+
+      const noiseGain = ctx.createGain();
+      noiseGain.gain.value = 0.06;
+
+      const carrier = ctx.createOscillator();
+      carrier.type = 'sine';
+      carrier.frequency.value = 540;
+      const carrierGain = ctx.createGain();
+      carrierGain.gain.value = 0.001;
+
+      noise.connect(noiseFilter).connect(noiseGain).connect(ctx.destination);
+      carrier.connect(carrierGain).connect(ctx.destination);
+      noise.start();
+      carrier.start();
+
+      STATE.radioNodes = { noise, noiseGain, carrier, carrierGain };
+    }
+
+    const dist = Math.abs(STATE.freqTenths - 1048); // Target: 104.8 MHz
+    const lock = Math.max(0, 1 - dist / 14);
+    STATE.radioNodes.noiseGain.gain.setTargetAtTime(0.065 * (1 - lock * 0.88), ctx.currentTime, 0.05);
+    STATE.radioNodes.carrierGain.gain.setTargetAtTime(lock > 0.7 ? 0.045 * lock : 0.001, ctx.currentTime, 0.05);
+    STATE.radioNodes.carrier.frequency.setTargetAtTime(520 + (dist * 18), ctx.currentTime, 0.05);
+  }
+
+  function stopRadioAudio() {
+    if (!STATE.radioNodes) return;
+    try {
+      STATE.radioNodes.noise.stop();
+      STATE.radioNodes.carrier.stop();
+      STATE.radioNodes.noiseGain.disconnect();
+      STATE.radioNodes.carrierGain.disconnect();
+    } catch {}
+    STATE.radioNodes = null;
+  }
+
+  /* --------------------------------------------------------------------------
+     4. UTILITIES (TOASTS, IFRAME-SAFE CLIPBOARD, URL HASH)
+     -------------------------------------------------------------------------- */
+  function showToast(msg, tone = 'green') {
+    const el = document.createElement('div');
+    const colors = {
+      green: 'bg-[#0b1711] border-[#22ff88]/60 text-[#22ff88]',
+      amber: 'bg-[#1c1508] border-[#ffb020]/60 text-[#ffb020]',
+      crimson: 'bg-[#21090c] border-[#ff3344]/70 text-[#ff3344]'
+    }[tone] || 'bg-[#0d131a] border-slate-600 text-white';
+    el.className = `font-mono-tech text-xs font-semibold px-4 py-2.5 rounded-xl border shadow-xl transition-all duration-300 ${colors}`;
+    el.textContent = msg;
+    $('#toastContainer').appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(-6px)';
+      setTimeout(() => el.remove(), 300);
+    }, 3000);
+  }
+
+  function copyToClipboard(text, successMsg) {
+    // Use execCommand first for iframe compatibility, fallback to navigator.clipboard
+    let copied = false;
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      copied = document.execCommand('copy');
+      ta.remove();
+    } catch {}
+    if (copied) {
+      showToast(successMsg, 'green');
+    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text)
+        .then(() => showToast(successMsg, 'green'))
+        .catch(() => showToast('Copy failed — please copy manually', 'amber'));
+    } else {
+      showToast('Copy failed — please copy manually', 'amber');
+    }
+  }
+
+  function sanitizeRoom(str) {
+    const cleaned = String(str || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 20);
+    return cleaned || 'NODE-409B';
+  }
+
+  function randomRoomCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let out = 'NODE-';
+    for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+    return out;
+  }
+
+  function formatMMSS(totalSec) {
+    const s = Math.max(0, Math.floor(totalSec));
+    const m = String(Math.floor(s / 60)).padStart(2, '0');
+    const r = String(s % 60).padStart(2, '0');
+    return `${m}:${r}`;
+  }
+
+  /* --------------------------------------------------------------------------
+     5. LOCAL MEDIA (CAMERA / MIC WITH GRACEFUL ENCRYPTED AVATAR FALLBACK)
+     -------------------------------------------------------------------------- */
+  async function toggleMedia(kind) {
+    playSfx('click');
+    if (kind === 'cam') STATE.camOn = !STATE.camOn;
+    if (kind === 'mic') STATE.micOn = !STATE.micOn;
+    await refreshLocalMedia();
+  }
+
+  async function refreshLocalMedia() {
+    if (STATE.localStream) {
+      STATE.localStream.getTracks().forEach(t => t.stop());
+      STATE.localStream = null;
+    }
+
+    if (STATE.camOn || STATE.micOn) {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        STATE.camOn = false;
+        STATE.micOn = false;
+        showToast('Media devices unavailable — using Encrypted Waveform Avatar', 'amber');
+      } else {
+        try {
+          STATE.localStream = await navigator.mediaDevices.getUserMedia({
+            video: STATE.camOn ? { width: { ideal: 640 }, height: { ideal: 360 } } : false,
+            audio: STATE.micOn
+          });
+        } catch {
+          STATE.camOn = false;
+          STATE.micOn = false;
+          showToast('Camera/Mic denied — routed to Encrypted Waveform Avatar', 'amber');
+        }
+      }
+    }
+
+    syncLocalMediaUI();
+
+    // Update active WebRTC peer tracks if in room
+    if (STATE.inRoom && STATE.localStream) {
+      for (const peer of STATE.peers.values()) {
+        if (!peer.pc) continue;
+        STATE.localStream.getTracks().forEach(track => {
+          const sender = peer.pc.getSenders().find(s => s.track && s.track.kind === track.kind);
+          if (sender) sender.replaceTrack(track).catch(() => {});
+          else peer.pc.addTrack(track, STATE.localStream);
+        });
+      }
+    }
+  }
+
+  function syncLocalMediaUI() {
+    const hasVideo = !!(STATE.camOn && STATE.localStream && STATE.localStream.getVideoTracks().length);
+    // Lobby UI
+    $('#lobbyCamToggle').textContent = `📷 CAM: ${STATE.camOn ? 'ON' : 'OFF'}`;
+    $('#lobbyMicToggle').textContent = `🎙️ MIC: ${STATE.micOn ? 'ON' : 'OFF'}`;
+    $('#lobbyMediaStatus').textContent = hasVideo ? 'LIVE VIDEO FEED ACTIVE' : 'ENCRYPTED WAVEFORM READY';
+    const lv = $('#lobbyVideo');
+    if (hasVideo) {
+      lv.srcObject = STATE.localStream;
+      lv.classList.remove('hidden');
+      $('#lobbyAvatarCanvas').classList.add('hidden');
+    } else {
+      lv.srcObject = null;
+      lv.classList.add('hidden');
+      $('#lobbyAvatarCanvas').classList.remove('hidden');
+    }
+
+    // In-Call UI
+    $('#inCallCamBtn').textContent = STATE.camOn ? '📷 ON' : '📷';
+    $('#inCallMicBtn').textContent = STATE.micOn ? '🎙️ ON' : '🎙️';
+    const rv = $('#localVideo');
+    if (hasVideo) {
+      rv.srcObject = STATE.localStream;
+      rv.classList.remove('hidden');
+      $('#localAvatarCanvas').classList.add('hidden');
+    } else {
+      rv.srcObject = null;
+      rv.classList.add('hidden');
+      $('#localAvatarCanvas').classList.remove('hidden');
+    }
+  }
+
+  /* --------------------------------------------------------------------------
+     6. P2P NETWORKING (BROADCASTCHANNEL + WEBRTC PEERCONNECTION + DATACHANNEL)
+     -------------------------------------------------------------------------- */
+  function startP2PNetwork() {
+    closeP2PNetwork();
+    try {
+      STATE.bc = new BroadcastChannel('polnet-409b:' + STATE.roomCode);
+      STATE.bc.onmessage = (ev) => handleSignalPacket(ev.data);
+    } catch {
+      // Fallback if BroadcastChannel is restricted
+    }
+
+    broadcastSignal({
+      type: 'hello',
+      codename: STATE.codename,
+      role: STATE.role
+    });
+  }
+
+  function closeP2PNetwork() {
+    if (STATE.bc) {
+      try {
+        broadcastSignal({ type: 'bye' });
+        STATE.bc.close();
+      } catch {}
+      STATE.bc = null;
+    }
+    for (const p of STATE.peers.values()) {
+      try { p.dc && p.dc.close(); } catch {}
+      try { p.pc && p.pc.close(); } catch {}
+      p.tile && p.tile.remove();
+    }
+    STATE.peers.clear();
+    updatePeerCountUI();
+  }
+
+  function broadcastSignal(payload, to = null) {
+    if (!STATE.bc) return;
+    try {
+      STATE.bc.postMessage({ ...payload, from: STATE.myId, to });
+    } catch {}
+  }
+
+  function sendGameEvent(eventObj) {
+    const msg = { ...eventObj, from: STATE.myId, codename: STATE.codename };
+    const raw = JSON.stringify(msg);
+    let sentViaDc = false;
+    for (const p of STATE.peers.values()) {
+      if (p.dc && p.dc.readyState === 'open') {
+        try { p.dc.send(raw); sentViaDc = true; } catch {}
+      }
+    }
+    // Also mirror on BroadcastChannel for 0ms multi-tab reliability before WebRTC ICE completes
+    broadcastSignal({ type: 'game-event', event: msg });
+    return sentViaDc;
+  }
+
+  async function handleSignalPacket(pkt) {
+    if (!pkt || pkt.from === STATE.myId) return;
+    if (pkt.to && pkt.to !== STATE.myId) return;
+
+    if (pkt.type === 'hello') {
+      const peer = getOrCreatePeer(pkt.from, pkt.codename, pkt.role);
+      broadcastSignal({
+        type: 'welcome',
+        codename: STATE.codename,
+        role: STATE.role,
+        syncState: {
+          puzzles: STATE.puzzles,
+          purgeSecondsLeft: STATE.purgeSecondsLeft,
+          sabotageTriggered: STATE.sabotageTriggered,
+          sabotageCleared: STATE.sabotageCleared
+        }
+      }, pkt.from);
+
+      if (STATE.myId < pkt.from && peer.pc) {
+        try {
+          const offer = await peer.pc.createOffer();
+          await peer.pc.setLocalDescription(offer);
+          broadcastSignal({ type: 'sdp', sdp: peer.pc.localDescription }, pkt.from);
+        } catch {}
+      }
+      return;
+    }
+
+    if (pkt.type === 'welcome') {
+      getOrCreatePeer(pkt.from, pkt.codename, pkt.role);
+      if (pkt.syncState) applyRemoteSyncState(pkt.syncState);
+      return;
+    }
+
+    if (pkt.type === 'bye') {
+      removePeer(pkt.from);
+      return;
+    }
+
+    if (pkt.type === 'sdp') {
+      const peer = getOrCreatePeer(pkt.from, pkt.codename || 'AGENT', pkt.role || 'ANALYST');
+      if (!peer.pc) return;
+      try {
+        await peer.pc.setRemoteDescription(new RTCSessionDescription(pkt.sdp));
+        if (pkt.sdp.type === 'offer') {
+          const ans = await peer.pc.createAnswer();
+          await peer.pc.setLocalDescription(ans);
+          broadcastSignal({ type: 'sdp', sdp: peer.pc.localDescription }, pkt.from);
+        }
+      } catch {}
+      return;
+    }
+
+    if (pkt.type === 'ice' && pkt.candidate) {
+      const peer = STATE.peers.get(pkt.from);
+      if (peer && peer.pc) {
+        peer.pc.addIceCandidate(new RTCIceCandidate(pkt.candidate)).catch(() => {});
+      }
+      return;
+    }
+
+    if (pkt.type === 'game-event' && pkt.event) {
+      handleIncomingGameEvent(pkt.event);
+    }
+  }
+
+  function getOrCreatePeer(peerId, codename = 'REMOTE_AGENT', role = 'ANALYST') {
+    if (STATE.peers.has(peerId)) {
+      const existing = STATE.peers.get(peerId);
+      existing.codename = codename;
+      existing.role = role;
+      return existing;
+    }
+
+    // Create Video Tile in Grid
+    const tile = document.createElement('div');
+    tile.className = 'relative rounded-xl overflow-hidden bg-[#05080b] border border-cyan-500/40 aspect-video flex items-center justify-center';
+    tile.innerHTML = `
+      <video autoplay playsinline class="hidden w-full h-full object-cover"></video>
+      <canvas class="w-full h-full block"></canvas>
+      <div class="absolute top-2 left-2 font-mono-tech text-[10px] px-2 py-0.5 rounded bg-black/75 border border-cyan-400/40 text-cyan-300 z-10">
+        ${escapeHtml(codename)} · <span class="text-slate-300">${escapeHtml(role.split(' ')[0].toUpperCase())}</span>
+      </div>
+      <div class="absolute bottom-2 right-2 font-mono-tech text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-[#22ff88] border border-emerald-500/40">
+        P2P LINK
+      </div>
+    `;
+    $('#videoGrid').appendChild(tile);
+
+    const video = $('video', tile);
+    const canvas = $('canvas', tile);
+
+    let pc = null;
+    let dc = null;
+    try {
+      pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+      dc = pc.createDataChannel('polnet-dc', { negotiated: true, id: 0 });
+      dc.onmessage = (ev) => {
+        try { handleIncomingGameEvent(JSON.parse(ev.data)); } catch {}
+      };
+      if (STATE.localStream) {
+        STATE.localStream.getTracks().forEach(t => pc.addTrack(t, STATE.localStream));
+      }
+      pc.onicecandidate = (e) => {
+        if (e.candidate) broadcastSignal({ type: 'ice', candidate: e.candidate }, peerId);
+      };
+      pc.ontrack = (e) => {
+        if (e.streams && e.streams[0]) {
+          video.srcObject = e.streams[0];
+          video.classList.remove('hidden');
+          canvas.classList.add('hidden');
+        }
+      };
+    } catch {}
+
+    const peer = { id: peerId, codename, role, pc, dc, tile, video, canvas };
+    STATE.peers.set(peerId, peer);
+    updatePeerCountUI();
+    playSfx('chime');
+    addCommsMessage('SYSTEM', `${codename} connected via P2P uplink (${role}).`, 'system');
+    return peer;
+  }
+
+  function removePeer(peerId) {
+    const p = STATE.peers.get(peerId);
+    if (!p) return;
+    try { p.dc && p.dc.close(); } catch {}
+    try { p.pc && p.pc.close(); } catch {}
+    p.tile.remove();
+    STATE.peers.delete(peerId);
+    updatePeerCountUI();
+    addCommsMessage('SYSTEM', `${p.codename} disconnected from Node 09.`, 'system');
+  }
+
+  function updatePeerCountUI() {
+    const count = 1 + STATE.peers.size;
+    $('#peerCountLabel').textContent = `${count} ${count === 1 ? 'AGENT' : 'AGENTS'}`;
+  }
+
+  const seenEventIds = new Set();
+  function handleIncomingGameEvent(ev) {
+    if (!ev || ev.from === STATE.myId) return;
+    if (ev.eid && seenEventIds.has(ev.eid)) return;
+    if (ev.eid) seenEventIds.add(ev.eid);
+
+    if (ev.kind === 'chat') {
+      playSfx('click');
+      addCommsMessage(ev.codename || 'AGENT', ev.text, 'peer');
+    } else if (ev.kind === 'puzzle') {
+      if (ev.puzzle === 'cctv' && !STATE.puzzles.cctvSolved) {
+        completePuzzle1(true, ev.codename);
+      } else if (ev.puzzle === 'wiretap' && !STATE.puzzles.wiretapSolved) {
+        completePuzzle2(true, ev.codename);
+      } else if (ev.puzzle === 'warrant' && !STATE.puzzles.warrantSolved) {
+        completePuzzle3(true, ev.codename);
+      }
+    } else if (ev.kind === 'resync') {
+      if (STATE.sabotageActive) clearSabotage(true, ev.codename);
+    }
+  }
+
+  function applyRemoteSyncState(s) {
+    if (s.puzzles?.cctvSolved && !STATE.puzzles.cctvSolved) completePuzzle1(true, 'TEAM SYNC');
+    if (s.puzzles?.wiretapSolved && !STATE.puzzles.wiretapSolved) completePuzzle2(true, 'TEAM SYNC');
+    if (s.puzzles?.warrantSolved && !STATE.puzzles.warrantSolved) completePuzzle3(true, 'TEAM SYNC');
+    if (typeof s.purgeSecondsLeft === 'number' && s.purgeSecondsLeft < STATE.purgeSecondsLeft) {
+      STATE.purgeSecondsLeft = s.purgeSecondsLeft;
+    }
+  }
+
+  function emitSyncedEvent(kind, extra = {}) {
+    sendGameEvent({ kind, eid: STATE.myId + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), ...extra });
+  }
+
+  /* --------------------------------------------------------------------------
+     7. INJECTED NPC "PHANTOM CALLER" TILE
+     -------------------------------------------------------------------------- */
+  function triggerPhantomCaller() {
+    if (STATE.phantomActive) return;
+    STATE.phantomActive = true;
+    STATE.phantomZoomed = false;
+    playSfx('incoming');
+    showToast('INCOMING UNVERIFIED PROXY ON CALL!', 'amber');
+    addCommsMessage('SYSTEM', '⚠️ UNVERIFIED TILE INJECTED: [UNKNOWN_PROXY // VANCE_BACKUP]', 'alert');
+
+    const tile = document.createElement('div');
+    tile.id = 'phantomTile';
+    tile.className = 'relative rounded-xl overflow-hidden bg-black border-2 border-[#ffb020] shadow-[0_0_24px_rgba(255,176,32,0.35)] aspect-video flex items-center justify-center';
+    tile.innerHTML = `
+      <canvas id="phantomCanvas" class="w-full h-full block"></canvas>
+      <div class="absolute top-2 left-2 font-mono-tech text-[9px] px-2 py-0.5 rounded bg-black/85 border border-amber-400/60 text-[#ffb020] flex items-center gap-1.5">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#ff3344] pulse-dot"></span>
+        [INCOMING: UNKNOWN_PROXY // VANCE_BACKUP]
+      </div>
+    `;
+    $('#videoGrid').prepend(tile);
+    STATE.phantomCanvas = $('#phantomCanvas');
+
+    $('#phantomControls').classList.remove('hidden');
+    $('#phantomSubtitle').textContent = '"...you made it to Node 09! Listen—Vance left me this note before the grid went dark. Check the lens!"';
+
+    let secondsLeft = 26;
+    $('#phantomCountdown').textContent = `DROP IN ${secondsLeft}s`;
+    clearInterval(STATE.phantomTimer);
+    STATE.phantomTimer = setInterval(() => {
+      secondsLeft--;
+      if (secondsLeft === 6) {
+        playSfx('footsteps');
+        $('#phantomSubtitle').textContent = '"Wait—shhh! Footsteps in the server corridor! They\'re sweeping the floor—I have to cut the line!"';
+      }
+      if (secondsLeft <= 0) {
+        endPhantomCaller();
+      } else {
+        $('#phantomCountdown').textContent = `DROP IN ${secondsLeft}s`;
+      }
+    }, 1000);
+  }
+
+  function endPhantomCaller() {
+    if (!STATE.phantomActive) return;
+    clearInterval(STATE.phantomTimer);
+    playSfx('static');
+    STATE.phantomActive = false;
+    const tile = $('#phantomTile');
+    if (tile) tile.remove();
+    STATE.phantomCanvas = null;
+    $('#phantomControls').classList.add('hidden');
+    addCommsMessage('SYSTEM', 'UNKNOWN_PROXY disconnected (signal terminated). Tip: Click "📡 INTERCEPT" anytime to replay.', 'system');
+  }
+
+  /* --------------------------------------------------------------------------
+     8. DIEGETIC MOLE SABOTAGE EVENT
+     -------------------------------------------------------------------------- */
+  function triggerMoleSabotage() {
+    if (STATE.sabotageTriggered) return;
+    STATE.sabotageTriggered = true;
+    STATE.sabotageActive = true;
+
+    playSfx('alert');
+    $('#sabotageBanner').classList.remove('hidden');
+    $('#localTile').classList.add('glitch-active');
+    $('#localGlitchHex').classList.remove('hidden');
+    showToast('⚠️ MOLE INTRUSION! CHECK YOUR VIDEO TILE & RE-SYNC!', 'crimson');
+    addCommsMessage('MOLE_INTRUSION', '>>> ACCESS OVERRIDE DETECTED. PURGING NODE 09 EVIDENCE... [PACKET LEAK: 48 41 4C 45]', 'alert');
+  }
+
+  function clearSabotage(fromRemote = false, byAgent = null) {
+    if (!STATE.sabotageActive) return;
+    STATE.sabotageActive = false;
+    STATE.sabotageCleared = true;
+    $('#sabotageBanner').classList.add('hidden');
+    $('#localTile').classList.remove('glitch-active');
+    $('#localGlitchHex').classList.add('hidden');
+    playSfx('chime');
+
+    const who = fromRemote ? byAgent : STATE.codename;
+    showToast('TERMINAL RE-SYNCED! HEX FRAGMENT CAPTURED: 48 41 4C 45', 'green');
+    addCommsMessage('AI_DISPATCH', `${who} repelled the intrusion! We captured a leaked ASCII-Hex signature from the mole's packet: "48 41 4C 45" (decodes to H-A-L-E).`, 'dispatch');
+
+    if (!fromRemote) emitSyncedEvent('resync');
+  }
+
+  /* --------------------------------------------------------------------------
+     9. PUZZLE VERIFICATION & PROGRESS SYNC
+     -------------------------------------------------------------------------- */
+  function completePuzzle1(fromRemote = false, byAgent = null) {
+    if (STATE.puzzles.cctvSolved) return;
+    STATE.puzzles.cctvSolved = true;
+    playSfx('chime');
+
+    $('#cctvStatusChip').textContent = 'VERIFIED: #7742';
+    $('#cctvStatusChip').className = 'font-mono-tech text-[11px] px-2.5 py-1 rounded bg-emerald-500/20 border border-emerald-400/50 text-[#22ff88]';
+    $('#cctvBadgeInput').value = '7742';
+    $('#evBadge1').innerHTML = '<span class="text-slate-400">1. BADGE ID</span><span class="text-[#22ff88] font-bold">#7742 ✓</span>';
+    markObjectiveDone('#obj1');
+
+    const who = fromRemote ? byAgent : STATE.codename;
+    showToast('PUZZLE 1 SOLVED — BADGE #7742 LOGGED!', 'green');
+    addCommsMessage('SYSTEM', `${who} logged verified CCTV evidence: Dropped Badge ID #7742 (Keypad frag: K-94).`, 'system');
+
+    if (!fromRemote) emitSyncedEvent('puzzle', { puzzle: 'cctv' });
+    if (!STATE.sabotageTriggered) setTimeout(triggerMoleSabotage, 2200);
+  }
+
+  function completePuzzle2(fromRemote = false, byAgent = null) {
+    if (STATE.puzzles.wiretapSolved) return;
+    STATE.puzzles.wiretapSolved = true;
+    playSfx('chime');
+
+    $('#wiretapStatusChip').textContent = 'VERIFIED: BLACKOUT-09';
+    $('#wiretapStatusChip').className = 'font-mono-tech text-[11px] px-2.5 py-1 rounded bg-emerald-500/20 border border-emerald-400/50 text-[#22ff88]';
+    $('#overrideCodeInput').value = 'BLACKOUT-09';
+    $('#evBadge2').innerHTML = '<span class="text-slate-400">2. OVERRIDE</span><span class="text-[#22ff88] font-bold">BLACKOUT-09 ✓</span>';
+    markObjectiveDone('#obj2');
+
+    const who = fromRemote ? byAgent : STATE.codename;
+    showToast('PUZZLE 2 SOLVED — OVERRIDE CODE LOCKED!', 'green');
+    addCommsMessage('SYSTEM', `${who} decoded Wiretap 104.8 MHz: Override phrase "BLACKOUT-09" (Terminal B log alteration confirmed).`, 'system');
+
+    if (!fromRemote) emitSyncedEvent('puzzle', { puzzle: 'wiretap' });
+    if (!STATE.sabotageTriggered) setTimeout(triggerMoleSabotage, 2200);
+  }
+
+  function completePuzzle3(fromRemote = false, byAgent = null) {
+    if (STATE.puzzles.warrantSolved) return;
+    STATE.puzzles.warrantSolved = true;
+    clearInterval(STATE.timerInt);
+    stopRadioAudio();
+    STATE.radioAudioOn = false;
+    $('#listenRadioBtn').textContent = '🎧 AUDIO: OFF';
+
+    // Auto-check 1 & 2 if player deduced directly
+    $('#evBadge3').innerHTML = '<span class="text-slate-400">3. WARRANT</span><span class="text-[#22ff88] font-bold">EXECUTED ✓</span>';
+    markObjectiveDone('#obj3');
+    $('#roomCaseBadge').textContent = 'CASE #409-B · CLOSED';
+
+    const elapsedSec = Math.max(1, 3600 - STATE.purgeSecondsLeft);
+    STATE.solvedTimeStr = formatMMSS(elapsedSec);
+
+    playSfx('victory');
+    const who = fromRemote ? byAgent : STATE.codename;
+    addCommsMessage('SYSTEM', `🏆 ${who} executed Emergency Lockout Warrant! Case #409-B CLOSED in ${STATE.solvedTimeStr}.`, 'dispatch');
+
+    if (!fromRemote) emitSyncedEvent('puzzle', { puzzle: 'warrant' });
+    openVictoryModal();
+  }
+
+  function markObjectiveDone(sel) {
+    const li = $(sel);
+    if (!li) return;
+    li.classList.remove('text-slate-300');
+    li.classList.add('text-[#22ff88]');
+    $('.obj-icon', li).textContent = '[✓]';
+    $('.obj-icon', li).className = 'obj-icon text-[#22ff88] font-bold';
+  }
+
+  /* --------------------------------------------------------------------------
+     10. CANVAS RENDERERS (AVATARS, PHANTOM CALLER, CCTV, WIRETAP, DOSSIER PNG)
+     -------------------------------------------------------------------------- */
+  function resizeCanvasToDisplay(canvas) {
+    if (!canvas) return false;
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return false;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.round(rect.width * dpr);
+    const h = Math.round(rect.height * dpr);
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    return true;
+  }
+
+  function drawWaveformAvatar(canvas, label, accentColor, time) {
+    if (!resizeCanvasToDisplay(canvas)) return;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    ctx.fillStyle = '#05080c';
+    ctx.fillRect(0, 0, W, H);
+
+    // Tactical grid
+    ctx.strokeStyle = 'rgba(34, 255, 136, 0.06)';
+    ctx.lineWidth = 1;
+    const step = Math.max(18, Math.round(W / 14));
+    for (let x = 0; x < W; x += step) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+    }
+    for (let y = 0; y < H; y += step) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+
+    // Encrypted Audio Waveform
+    ctx.beginPath();
+    ctx.strokeStyle = accentColor;
+    ctx.lineWidth = Math.max(2, W * 0.005);
+    const midY = H * 0.52;
+    const bars = 42;
+    for (let i = 0; i <= bars; i++) {
+      const x = (i / bars) * W;
+      const env = Math.sin((i / bars) * Math.PI);
+      const amp = (Math.sin(time * 4.2 + i * 0.55) * 0.5 + Math.cos(time * 2.7 - i * 0.9) * 0.5) * H * 0.22 * env;
+      if (i === 0) ctx.moveTo(x, midY + amp);
+      else ctx.lineTo(x, midY + amp);
+    }
+    ctx.stroke();
+
+    // Subtle Center Emblem
+    ctx.fillStyle = accentColor;
+    ctx.globalAlpha = 0.75;
+    ctx.font = `700 ${Math.max(11, Math.round(H * 0.085))}px "JetBrains Mono", monospace`;
+    ctx.textAlign = 'center';
+    ctx.fillText(`ENCRYPTED SIGNAL // ${label}`, W / 2, H * 0.85);
+    ctx.globalAlpha = 1;
+  }
+
+  function drawPhantomCaller(canvas, time) {
+    if (!resizeCanvasToDisplay(canvas)) return;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+
+    // Flickering dark server-room backdrop
+    const flicker = 0.88 + Math.sin(time * 37) * 0.08 + (Math.random() > 0.93 ? -0.25 : 0);
+    ctx.fillStyle = `rgb(${Math.round(8 * flicker)}, ${Math.round(13 * flicker)}, ${Math.round(16 * flicker)})`;
+    ctx.fillRect(0, 0, W, H);
+
+    // Blinking server rack LEDs in background
+    for (let r = 0; r < 6; r++) {
+      const rx = W * (0.08 + (r % 2) * 0.78);
+      const ry = H * (0.2 + Math.floor(r / 2) * 0.18);
+      const blink = Math.sin(time * (3 + r) + r) > 0;
+      ctx.fillStyle = blink ? '#22ff88' : '#ff3344';
+      ctx.globalAlpha = 0.55;
+      ctx.fillRect(rx, ry, W * 0.015, H * 0.02);
+    }
+    ctx.globalAlpha = 1;
+
+    ctx.save();
+    if (STATE.phantomZoomed) {
+      // Zoom into the scribbled clue note
+      ctx.translate(-W * 0.28, -H * 0.34);
+      ctx.scale(1.62, 1.62);
+    }
+
+    // Hooded Informant Silhouette
+    ctx.fillStyle = '#0c1218';
+    ctx.beginPath();
+    ctx.arc(W * 0.38, H * 0.38, H * 0.17, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(W * 0.16, H);
+    ctx.quadraticCurveTo(W * 0.38, H * 0.45, W * 0.62, H);
+    ctx.fill();
+
+    // Rim light on hood
+    ctx.strokeStyle = 'rgba(255, 176, 32, 0.35)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(W * 0.38, H * 0.38, H * 0.17, -Math.PI * 0.75, Math.PI * 0.15);
+    ctx.stroke();
+
+    // Scribbled Paper Note Held Up to Webcam
+    const swayX = Math.sin(time * 2.5) * 3;
+    const swayY = Math.cos(time * 3.1) * 2;
+    const nx = W * 0.34 + swayX;
+    const ny = H * 0.38 + swayY;
+    const nw = W * 0.46;
+    const nh = H * 0.38;
+
+    ctx.save();
+    ctx.translate(nx + nw / 2, ny + nh / 2);
+    ctx.rotate(-0.04 + Math.sin(time * 2) * 0.015);
+    ctx.fillStyle = '#e7e2d3';
+    ctx.shadowColor = 'rgba(0,0,0,0.7)';
+    ctx.shadowBlur = 12;
+    ctx.fillRect(-nw / 2, -nh / 2, nw, nh);
+    ctx.shadowBlur = 0;
+
+    // Handwritten Clue Text on Note
+    ctx.fillStyle = '#151515';
+    ctx.textAlign = 'center';
+    ctx.font = `800 ${Math.max(10, Math.round(nh * 0.21))}px "JetBrains Mono", monospace`;
+    ctx.fillText('CAM-04 @ 02:04', 0, -nh * 0.12);
+    ctx.fillStyle = '#b91c1c';
+    ctx.font = `800 ${Math.max(10, Math.round(nh * 0.22))}px "JetBrains Mono", monospace`;
+    ctx.fillText('FREQ 104.8 MHz', 0, nh * 0.18);
+    ctx.fillStyle = '#334155';
+    ctx.font = `600 ${Math.max(8, Math.round(nh * 0.13))}px "JetBrains Mono", monospace`;
+    ctx.fillText('BOOST NIGHT-VISION!', 0, nh * 0.39);
+    ctx.restore();
+
+    ctx.restore();
+
+    // Grainy Webcam Noise & Scanlines
+    ctx.fillStyle = 'rgba(255,255,255,0.05)';
+    for (let i = 0; i < 40; i++) {
+      ctx.fillRect(Math.random() * W, Math.random() * H, Math.random() * 14, 1.5);
+    }
+  }
+
+  function drawCctvFeed(canvas, time) {
+    if (!resizeCanvasToDisplay(canvas)) return;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+
+    const nv = STATE.cctvContrast / 100; // 0..1 Night-Vision boost
+    const sec = STATE.cctvTime; // 0..1200 (01:55:00 to 02:15:00; 02:04:00 = 540s)
+
+    // Base dark garage color shifts to phosphor green with Night-Vision boost
+    const rBase = Math.round(8 + nv * 8);
+    const gBase = Math.round(11 + nv * 46);
+    const bBase = Math.round(14 + nv * 16);
+    ctx.fillStyle = `rgb(${rBase},${gBase},${bBase})`;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.save();
+    if (STATE.cctvZoom) {
+      // Zoom towards the Power Relay Box & Dropped Keycard area (right-center)
+      ctx.translate(-W * 0.62, -H * 0.45);
+      ctx.scale(2.05, 2.05);
+    }
+
+    // Garage Concrete Perspective Floor & Wall
+    ctx.strokeStyle = `rgba(34, 255, 136, ${0.12 + nv * 0.25})`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, H * 0.72); ctx.lineTo(W, H * 0.72);
+    ctx.moveTo(W * 0.22, 0); ctx.lineTo(W * 0.22, H * 0.72);
+    ctx.moveTo(W * 0.22, H * 0.72); ctx.lineTo(0, H);
+    ctx.stroke();
+
+    // Concrete Pillar Left
+    ctx.fillStyle = `rgba(${16 + nv * 10}, ${22 + nv * 38}, ${26 + nv * 14}, 0.95)`;
+    ctx.fillRect(W * 0.07, 0, W * 0.11, H * 0.82);
+
+    // Parked Squad Car Silhouette (Left-Center)
+    ctx.fillStyle = `rgba(${10 + nv * 6}, ${14 + nv * 22}, ${18 + nv * 10}, 0.92)`;
+    ctx.beginPath();
+    ctx.roundRect(W * 0.22, H * 0.56, W * 0.30, H * 0.22, 10);
+    ctx.fill();
+    ctx.fillRect(W * 0.27, H * 0.48, W * 0.18, H * 0.1);
+
+    // Power Relay Box #4 on Right Wall
+    const boxX = W * 0.66, boxY = H * 0.32, boxW = W * 0.16, boxH = H * 0.28;
+    ctx.fillStyle = `rgba(${20 + nv * 15}, ${26 + nv * 52}, ${28 + nv * 18}, 1)`;
+    ctx.fillRect(boxX, boxY, boxW, boxH);
+    ctx.strokeStyle = `rgba(34, 255, 136, ${0.25 + nv * 0.5})`;
+    ctx.strokeRect(boxX, boxY, boxW, boxH);
+
+    // Relay Label
+    ctx.fillStyle = `rgba(255, 176, 32, ${0.35 + nv * 0.65})`;
+    ctx.font = `700 ${Math.max(9, Math.round(H * 0.032))}px "JetBrains Mono", monospace`;
+    ctx.fillText('RELAY #04', boxX + 6, boxY + boxH * 0.24);
+
+    // Intruder appears between 02:02:30 (450s) and 02:05:30 (630s), peak at 02:04:00 (540s)
+    const inWindow = sec >= 450 && sec <= 630;
+    const peakPresence = sec >= 500 && sec <= 585;
+    if (inWindow) {
+      let figX = W * 0.62;
+      if (sec < 500) figX = W * (0.92 - ((sec - 450) / 50) * 0.30);
+      else if (sec > 585) figX = W * (0.62 + ((sec - 585) / 45) * 0.32);
+
+      // Shadowy Intruder Figure
+      ctx.fillStyle = `rgba(4, ${10 + Math.round(nv * 20)}, 8, 0.94)`;
+      ctx.beginPath();
+      ctx.arc(figX, H * 0.39, H * 0.055, 0, Math.PI * 2); // Head
+      ctx.fill();
+      ctx.beginPath();
+      ctx.roundRect(figX - W * 0.045, H * 0.45, W * 0.09, H * 0.34, 8); // Coat
+      ctx.fill();
+
+      // Arm reaching to Relay Box + Electrical Sparks around 02:04
+      if (peakPresence) {
+        ctx.strokeStyle = `rgba(10, ${25 + nv * 35}, 18, 1)`;
+        ctx.lineWidth = Math.max(4, W * 0.015);
+        ctx.beginPath();
+        ctx.moveTo(figX + W * 0.02, H * 0.50);
+        ctx.lineTo(boxX + boxW * 0.3, boxY + boxH * 0.55);
+        ctx.stroke();
+
+        // Sparks!
+        for (let i = 0; i < 6; i++) {
+          ctx.fillStyle = Math.random() > 0.4 ? '#ffb020' : '#ffffff';
+          const sx = boxX + boxW * 0.3 + (Math.random() - 0.5) * 28;
+          const sy = boxY + boxH * 0.55 + (Math.random() - 0.5) * 28;
+          ctx.fillRect(sx, sy, 3, 3);
+        }
+      }
+    }
+
+    // Dropped Keycard on Floor (visible from 02:03:40 [520s] to 02:05:10 [610s])
+    const cardVisible = sec >= 520 && sec <= 610;
+    if (cardVisible) {
+      const cardX = W * 0.64, cardY = H * 0.76, cardW = W * 0.14, cardH = H * 0.11;
+      // Only clearly legible when Night-Vision boost >= 60%
+      const clarity = Math.max(0, (nv - 0.45) / 0.55);
+
+      ctx.fillStyle = `rgba(${25 + clarity * 185}, ${35 + clarity * 215}, ${30 + clarity * 170}, ${0.22 + clarity * 0.78})`;
+      ctx.fillRect(cardX, cardY, cardW, cardH);
+
+      if (clarity > 0.25) {
+        ctx.strokeStyle = `rgba(34, 255, 136, ${clarity})`;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(cardX, cardY, cardW, cardH);
+
+        ctx.fillStyle = `rgba(5, 14, 10, ${clarity})`;
+        ctx.font = `800 ${Math.max(8, Math.round(cardH * 0.36))}px "JetBrains Mono", monospace`;
+        ctx.textAlign = 'center';
+        ctx.fillText('ID #7742', cardX + cardW / 2, cardY + cardH * 0.48);
+        ctx.font = `700 ${Math.max(7, Math.round(cardH * 0.25))}px "JetBrains Mono", monospace`;
+        ctx.fillText('KEY: K-94', cardX + cardW / 2, cardY + cardH * 0.80);
+        ctx.textAlign = 'left';
+      }
+    }
+
+    ctx.restore();
+
+    // CCTV Static & HUD Overlay
+    ctx.fillStyle = 'rgba(255,255,255,0.04)';
+    for (let i = 0; i < 30; i++) {
+      ctx.fillRect(Math.random() * W, Math.random() * H, Math.random() * 18, 1.5);
+    }
+
+    // HUD Top-Left
+    const hh = sec >= 300 ? '02' : '01';
+    const totalMin = 55 + Math.floor(sec / 60);
+    const mm = String(totalMin % 60).padStart(2, '0');
+    const ss = String(sec % 60).padStart(2, '0');
+    const tsText = `CAM-04 // ${hh}:${mm}:${ss} AM`;
+
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
+    ctx.fillRect(10, 10, Math.min(W * 0.55, 250), 28);
+    ctx.fillStyle = '#22ff88';
+    ctx.font = `700 ${Math.max(11, Math.round(H * 0.045))}px "JetBrains Mono", monospace`;
+    ctx.fillText(`● REC  ${tsText}`, 18, 29);
+
+    if (sec >= 520 && sec <= 610 && nv < 0.6) {
+      ctx.fillStyle = 'rgba(0,0,0,0.75)';
+      ctx.fillRect(10, H - 34, Math.min(W - 20, 340), 24);
+      ctx.fillStyle = '#ffb020';
+      ctx.font = `600 ${Math.max(10, Math.round(H * 0.036))}px "JetBrains Mono", monospace`;
+      ctx.fillText('LOW LIGHT: BOOST NIGHT-VISION TO READ OBJECT ON FLOOR', 18, H - 18);
+    }
+  }
+
+  function drawWiretapSpectrogram(canvas, time) {
+    if (!resizeCanvasToDisplay(canvas)) return;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+
+    ctx.fillStyle = '#04070a';
+    ctx.fillRect(0, 0, W, H);
+
+    const dist = Math.abs(STATE.freqTenths - 1048); // Target 104.8 MHz
+    const lock = Math.max(0, 1 - dist / 14);
+
+    // Frequency Grid
+    ctx.strokeStyle = 'rgba(255, 176, 32, 0.08)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < W; x += W / 12) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+    }
+    ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.stroke();
+
+    // Spectrogram Vertical Bars
+    const barCount = 48;
+    const bw = W / barCount;
+    for (let i = 0; i < barCount; i++) {
+      const centerDist = Math.abs(i - barCount / 2) / (barCount / 2);
+      const signalPeak = lock * Math.max(0, 1 - centerDist * 2.2) * (0.65 + 0.35 * Math.sin(time * 8 + i * 0.4));
+      const noiseVal = (1 - lock * 0.75) * Math.random() * 0.45;
+      const val = Math.min(1, signalPeak + noiseVal);
+      const bh = val * H * 0.72;
+      ctx.fillStyle = lock > 0.85 ? 'rgba(34, 255, 136, 0.32)' : 'rgba(255, 176, 32, 0.22)';
+      ctx.fillRect(i * bw + 1, H - bh, bw - 2, bh);
+    }
+
+    // Live Oscilloscope Trace
+    ctx.beginPath();
+    ctx.strokeStyle = lock > 0.85 ? '#22ff88' : '#ffb020';
+    ctx.lineWidth = 2.2;
+    const pts = 90;
+    for (let i = 0; i <= pts; i++) {
+      const x = (i / pts) * W;
+      const cleanWave = Math.sin(time * 12 + i * 0.32) * H * 0.24 * Math.sin((i / pts) * Math.PI);
+      const jitter = (Math.random() - 0.5) * H * 0.38 * (1 - lock * 0.9);
+      const y = H * 0.5 + cleanWave * (0.2 + lock * 0.8) + jitter;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+
+  /* Render Downloadable Redacted Clearance Dossier PNG */
+  function renderDossierBadgeCanvas() {
+    const canvas = $('#dossierBadgeCanvas');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+
+    // Background
+    ctx.fillStyle = '#070a0d';
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle Grid
+    ctx.strokeStyle = 'rgba(34, 255, 136, 0.06)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < W; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 0; y < H; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+    // Outer Tactical Frame
+    ctx.strokeStyle = '#22ff88';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(18, 18, W - 36, H - 36);
+    ctx.strokeStyle = 'rgba(34, 255, 136, 0.25)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(28, 28, W - 56, H - 56);
+
+    // Header
+    ctx.fillStyle = '#22ff88';
+    ctx.font = '800 26px "JetBrains Mono", monospace';
+    ctx.fillText('POL-NET // CLEARANCE GRANTED', 48, 78);
+
+    ctx.fillStyle = '#7c93a6';
+    ctx.font = '600 13px "JetBrains Mono", monospace';
+    ctx.fillText('EMERGENCY NODE 09 · CASE FILE #409-B · REDACTED ARTIFACT', 48, 104);
+
+    // Divider
+    ctx.fillStyle = 'rgba(34, 255, 136, 0.25)';
+    ctx.fillRect(48, 122, W - 96, 1.5);
+
+    // Agents List
+    const agentNames = [STATE.codename, ...[...STATE.peers.values()].map(p => p.codename)].join(', ');
+    ctx.fillStyle = '#7c93a6';
+    ctx.font = '600 13px "JetBrains Mono", monospace';
+    ctx.fillText('AUTHORIZED ANALYST(S):', 48, 162);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 20px "JetBrains Mono", monospace';
+    ctx.fillText(agentNames.slice(0, 44), 48, 192);
+
+    // Solve Time & Status
+    ctx.fillStyle = '#7c93a6';
+    ctx.font = '600 13px "JetBrains Mono", monospace';
+    ctx.fillText('CASE SOLVE TIME:', 48, 238);
+    ctx.fillStyle = '#22ff88';
+    ctx.font = '800 28px "JetBrains Mono", monospace';
+    ctx.fillText(STATE.solvedTimeStr || '04:12', 48, 272);
+
+    ctx.fillStyle = '#7c93a6';
+    ctx.font = '600 13px "JetBrains Mono", monospace';
+    ctx.fillText('MOLE IDENTITY:', 300, 238);
+    // Redacted Bar
+    ctx.fillStyle = '#e2edf5';
+    ctx.fillRect(300, 248, 220, 28);
+    ctx.fillStyle = '#070a0d';
+    ctx.font = '800 14px "JetBrains Mono", monospace';
+    ctx.fillText('[ ██████████████ ]', 316, 267);
+    ctx.fillStyle = '#ff3344';
+    ctx.font = '700 13px "JetBrains Mono", monospace';
+    ctx.fillText('NEUTRALIZED', 535, 267);
+
+    // Stamp
+    ctx.save();
+    ctx.translate(650, 155);
+    ctx.rotate(-0.18);
+    ctx.strokeStyle = '#22ff88';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(-95, -30, 190, 60);
+    ctx.fillStyle = 'rgba(34, 255, 136, 0.12)';
+    ctx.fillRect(-95, -30, 190, 60);
+    ctx.fillStyle = '#22ff88';
+    ctx.font = '800 22px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('CASE CLOSED', 0, 8);
+    ctx.restore();
+
+    // Footer Cryptic Warning
+    ctx.fillStyle = 'rgba(255, 176, 32, 0.14)';
+    ctx.fillRect(48, 322, W - 96, 62);
+    ctx.strokeStyle = 'rgba(255, 176, 32, 0.45)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(48, 322, W - 96, 62);
+    ctx.fillStyle = '#ffb020';
+    ctx.font = '700 13px "JetBrains Mono", monospace';
+    ctx.fillText('WARNING: DO NOT DISCUSS CASE DETAILS ON UNENCRYPTED CHANNELS.', 66, 348);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '500 12px "JetBrains Mono", monospace';
+    ctx.fillText('EVIDENCE CACHE #409-B SECURED · INTERNAL AFFAIRS UPLINK VERIFIED', 66, 370);
+  }
+
+  /* Main Animation Loop */
+  function startAnimationLoop() {
+    const loop = (now) => {
+      STATE.animRaf = requestAnimationFrame(loop);
+      const t = now * 0.001;
+
+      if (!STATE.inRoom) {
+        if (!STATE.camOn) drawWaveformAvatar($('#lobbyAvatarCanvas'), STATE.codename, '#22ff88', t);
+      } else {
+        if (!STATE.camOn) drawWaveformAvatar($('#localAvatarCanvas'), STATE.codename, STATE.sabotageActive ? '#ff3344' : '#22ff88', t);
+
+        for (const p of STATE.peers.values()) {
+          if (p.canvas && !p.canvas.classList.contains('hidden')) {
+            drawWaveformAvatar(p.canvas, p.codename, '#38bdf8', t + 1.4);
+          }
+        }
+
+        if (STATE.phantomActive && STATE.phantomCanvas) {
+          drawPhantomCaller(STATE.phantomCanvas, t);
+        }
+
+        // CCTV auto-play if enabled
+        if (STATE.cctvPlaying) {
+          STATE.cctvTime = (STATE.cctvTime + 0.5) % 1200;
+          $('#cctvTimeSlider').value = Math.floor(STATE.cctvTime);
+          updateCctvTimeLabel();
+        }
+        if (!$('#tab-cctv').classList.contains('hidden')) {
+          drawCctvFeed($('#cctvCanvas'), t);
+        }
+
+        if (!$('#tab-wiretap').classList.contains('hidden')) {
+          drawWiretapSpectrogram($('#wiretapCanvas'), t);
+        }
+      }
+    };
+    STATE.animRaf = requestAnimationFrame(loop);
+  }
+
+  /* --------------------------------------------------------------------------
+     11. UI RENDERING HELPERS (ROSTER, SUSPECTS, COMMS, HINTS)
+     -------------------------------------------------------------------------- */
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+
+  function renderRosterAndSuspects(filter = '') {
+    const q = filter.trim().toLowerCase();
+
+    // Dossier Roster
+    const rosterHtml = SUSPECTS.map(s => `
+      <div class="rounded-xl bg-[#070a0d] border border-slate-800 p-3 font-mono-tech text-xs">
+        <div class="flex items-center justify-between mb-1">
+          <strong class="text-white">${s.name}</strong>
+          <span class="text-[#22ff88]">#${s.badge}</span>
+        </div>
+        <div class="text-[11px] text-amber-300 mb-1">${s.clearance} · ${s.terminal}</div>
+        <div class="text-[11px] text-slate-400 leading-snug">${s.alibi}</div>
+      </div>
+    `).join('');
+    $('#dossierRosterGrid').innerHTML = rosterHtml;
+
+    // Searchable Suspect Database Cards
+    const filtered = SUSPECTS.filter(s =>
+      !q ||
+      s.name.toLowerCase().includes(q) ||
+      s.badge.includes(q) ||
+      s.terminal.toLowerCase().includes(q) ||
+      s.alibi.toLowerCase().includes(q)
+    );
+
+    $('#suspectCardsGrid').innerHTML = filtered.map(s => `
+      <div class="rounded-xl bg-[#070a0d] border border-slate-800 hover:border-[#22ff88]/50 p-3.5 transition flex flex-col justify-between gap-2">
+        <div>
+          <div class="flex items-center justify-between font-mono-tech text-xs mb-1">
+            <strong class="text-white text-sm">${s.name}</strong>
+            <span class="px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-[#22ff88]">#${s.badge}</span>
+          </div>
+          <div class="font-mono-tech text-[11px] text-[#ffb020] mb-1.5">${s.clearance} // ${s.terminal}</div>
+          <p class="text-xs text-slate-400 leading-relaxed mb-1">${s.alibi}</p>
+          <p class="font-mono-tech text-[10px] text-slate-500">NOTE: ${s.notes}</p>
+        </div>
+        <button type="button" data-select-suspect="${s.id}"
+          class="btn-tac self-start font-mono-tech text-[10px] px-2.5 py-1 rounded bg-slate-800 hover:bg-emerald-500/20 hover:text-[#22ff88] text-slate-300">
+          ↗ SELECT FOR WARRANT
+        </button>
+      </div>
+    `).join('') || '<div class="col-span-2 text-center font-mono-tech text-xs text-slate-500 py-6">No matching precinct personnel.</div>';
+
+    $$('[data-select-suspect]').forEach(btn => {
+      btn.onclick = () => {
+        playSfx('click');
+        const sus = SUSPECTS.find(x => x.id === btn.dataset.selectSuspect);
+        if (!sus) return;
+        $('#warrantNameInput').value = sus.name.replace(/^(Sgt\.|Lt\.|Deputy Chief|Tech Spec\.)\s+/i, '');
+        $('#warrantBadgeInput').value = sus.badge;
+        showToast(`Selected ${sus.name} (#${sus.badge})`, 'green');
+      };
+    });
+  }
+
+  function addCommsMessage(sender, text, style = 'me') {
+    const feed = $('#commsFeed');
+    const div = document.createElement('div');
+    const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+    if (style === 'system') {
+      div.className = 'font-mono-tech text-[11px] text-slate-400 bg-[#070a0d] border border-slate-800/80 rounded-lg px-2.5 py-1.5';
+      div.innerHTML = `<span class="text-slate-500">[${nowStr}]</span> ${escapeHtml(text)}`;
+    } else if (style === 'alert') {
+      div.className = 'font-mono-tech text-[11px] text-rose-300 bg-rose-950/40 border border-rose-500/45 rounded-lg px-2.5 py-2';
+      div.innerHTML = `<div class="font-bold text-[#ff3344] mb-0.5">${escapeHtml(sender)} · ${nowStr}</div><div>${escapeHtml(text)}</div>`;
+    } else if (style === 'dispatch') {
+      div.className = 'font-mono-tech text-[11px] text-amber-200 bg-amber-950/35 border border-amber-500/40 rounded-lg px-2.5 py-2';
+      div.innerHTML = `<div class="font-bold text-[#ffb020] mb-0.5">🤖 ${escapeHtml(sender)} · ${nowStr}</div><div>${escapeHtml(text)}</div>`;
+    } else if (style === 'me') {
+      div.className = 'self-end max-w-[90%] rounded-xl bg-emerald-500/15 border border-emerald-500/35 px-3 py-2 font-mono-tech text-[11px] text-emerald-100';
+      div.innerHTML = `<div class="text-[9px] text-[#22ff88] mb-0.5">${escapeHtml(sender)} · ${nowStr}</div><div>${escapeHtml(text)}</div>`;
+    } else {
+      div.className = 'self-start max-w-[90%] rounded-xl bg-cyan-500/10 border border-cyan-500/35 px-3 py-2 font-mono-tech text-[11px] text-cyan-100';
+      div.innerHTML = `<div class="text-[9px] text-cyan-300 mb-0.5">${escapeHtml(sender)} · ${nowStr}</div><div>${escapeHtml(text)}</div>`;
+    }
+
+    feed.appendChild(div);
+    feed.scrollTop = feed.scrollHeight;
+  }
+
+  function giveDispatchHint() {
+    playSfx('click');
+    if (!STATE.puzzles.cctvSolved) {
+      addCommsMessage('AI_DISPATCH', 'HINT (CCTV): Open Tab 2 (CCTV CAM). The Phantom Caller\'s note pointed to 02:04 AM. Scrub the timeline to ~02:04:00, boost Night-Vision past 70%, and toggle 2x Zoom to read the dropped keycard on the floor!', 'dispatch');
+    } else if (!STATE.puzzles.wiretapSolved) {
+      addCommsMessage('AI_DISPATCH', 'HINT (WIRETAP): Open Tab 3 (WIRETAP). Tune the frequency slider to 104.8 MHz to clear the static and decode the mole\'s override phrase.', 'dispatch');
+    } else if (!STATE.puzzles.warrantSolved) {
+      addCommsMessage('AI_DISPATCH', 'HINT (WARRANT): Open Tab 4 (WARRANT). Find which suspect owns Badge #7742 and Terminal B access, then submit their name, badge ID, and override code (BLACKOUT-09).', 'dispatch');
+    } else {
+      addCommsMessage('AI_DISPATCH', 'Case #409-B is already closed! Re-open the Clearance Dossier to download your badge.', 'dispatch');
+      openVictoryModal();
+    }
+  }
+
+  function updateCctvTimeLabel() {
+    const sec = Math.floor(STATE.cctvTime);
+    const hh = sec >= 300 ? '02' : '01';
+    const totalMin = 55 + Math.floor(sec / 60);
+    const mm = String(totalMin % 60).padStart(2, '0');
+    const ss = String(sec % 60).padStart(2, '0');
+    $('#cctvTimeReadout').textContent = `${hh}:${mm}:${ss} AM`;
+  }
+
+  function updateWiretapReadout() {
+    const mhz = (STATE.freqTenths / 10).toFixed(1);
+    $('#freqReadout').textContent = mhz;
+
+    const dist = Math.abs(STATE.freqTenths - 1048);
+    const lockPct = Math.max(4, Math.round(Math.max(0, 1 - dist / 14) * 100));
+    const lockEl = $('#signalLockPct');
+    lockEl.textContent = `${lockPct}%`;
+    lockEl.className = lockPct >= 90 ? 'text-[#22ff88]' : lockPct >= 45 ? 'text-[#ffb020]' : 'text-rose-400';
+
+    const tx = $('#wiretapTranscript');
+    if (dist <= 1) {
+      tx.innerHTML = `
+        <div class="text-[#22ff88] font-bold mb-1">✓ CARRIER LOCKED (104.8 MHz — ENCRYPTED PRECINCT BAND)</div>
+        <div class="text-slate-200">VOICE 1: "Relay four is down. Vance won't make it to the uplink."</div>
+        <div class="text-slate-200">VOICE 2: "Confirm purge protocol on Node 09."</div>
+        <div class="text-amber-200">VOICE 1: "Already altered the 02:00 AM logs from <strong>Terminal B</strong>. Purge override phrase is <strong class="text-[#22ff88] underline">BLACKOUT-09</strong>. Nobody gets this cache."</div>
+      `;
+    } else if (dist <= 6) {
+      tx.innerHTML = `<span class="text-[#ffb020]">[WEAK CARRIER DETECTED — FINE-TUNE FREQUENCY CLOSER TO CLEAR STATIC... "...Relay... Ter██nal B... BL██KOUT..."]</span>`;
+    } else {
+      tx.innerHTML = `<span class="text-slate-500">[STATIC NOISE — NO CARRIER LOCKED. TUNE TO INTERCEPTED FREQUENCY...]</span>`;
+    }
+    updateRadioAudio();
+  }
+
+  function openVictoryModal() {
+    $('#victoryTimeBadge').textContent = `TIME: ${STATE.solvedTimeStr || '00:00'}`;
+    renderDossierBadgeCanvas();
+    $('#victoryModal').classList.remove('hidden');
+  }
+
+  /* --------------------------------------------------------------------------
+     12. ENTER / LEAVE GAME ROOM
+     -------------------------------------------------------------------------- */
+  function enterGameRoom() {
+    STATE.codename = ($('#codenameInput').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '') || 'AGENT_KESTREL').slice(0, 20);
+    STATE.roomCode = sanitizeRoom($('#roomCodeInput').value);
+    try { history.replaceState(null, '', '#' + STATE.roomCode); } catch {}
+
+    STATE.inRoom = true;
+    STATE.startTimestamp = Date.now();
+    $('#lobbyView').classList.add('hidden');
+    $('#roomView').classList.remove('hidden');
+    $('#roomView').classList.add('flex');
+
+    $('#roomChannelBadge').innerHTML = `CH: <strong class="text-slate-200">${STATE.roomCode}</strong>`;
+    $('#localTileName').textContent = STATE.codename;
+    $('#localTileRole').textContent = STATE.role.split(' ')[0].toUpperCase();
+    syncLocalMediaUI();
+    renderRosterAndSuspects();
+    updateCctvTimeLabel();
+    updateWiretapReadout();
+
+    // Switch default tab based on chosen specialty
+    if (STATE.role.startsWith('CCTV')) switchTab('cctv');
+    else if (STATE.role.startsWith('Signals')) switchTab('wiretap');
+    else if (STATE.role.startsWith('Database')) switchTab('database');
+    else switchTab('dossier');
+
+    playSfx('chime');
+    addCommsMessage('SYSTEM', `Connected to POL-NET Node 09 [Channel: ${STATE.roomCode}] as ${STATE.codename}.`, 'system');
+    addCommsMessage('AI_DISPATCH', 'Welcome to Node 09. Auto-purge is armed for 60:00. Watch your video grid—an anomalous proxy signal is attempting to breach the call...', 'dispatch');
+
+    startP2PNetwork();
+
+    // Start 60:00 Countdown Purge Timer
+    clearInterval(STATE.timerInt);
+    STATE.timerInt = setInterval(() => {
+      if (STATE.puzzles.warrantSolved) return;
+      STATE.purgeSecondsLeft = Math.max(0, STATE.purgeSecondsLeft - 1);
+      $('#purgeTimerDisplay').textContent = formatMMSS(STATE.purgeSecondsLeft);
+      if (STATE.purgeSecondsLeft === 0) {
+        clearInterval(STATE.timerInt);
+        playSfx('alert');
+        showToast('AUTO-PURGE COMPLETED — CACHE LOST! REFRESH TO RETRY.', 'crimson');
+      }
+    }, 1000);
+
+    // Schedule Phantom Caller NPC injection 12 seconds into the game
+    clearTimeout(STATE.phantomAutoTimeout);
+    STATE.phantomAutoTimeout = setTimeout(() => {
+      if (STATE.inRoom && !STATE.puzzles.warrantSolved) {
+        triggerPhantomCaller();
+      }
+    }, 12000);
+  }
+
+  function leaveGameRoom() {
+    playSfx('click');
+    STATE.inRoom = false;
+    clearInterval(STATE.timerInt);
+    clearTimeout(STATE.phantomAutoTimeout);
+    endPhantomCaller();
+    stopRadioAudio();
+    STATE.radioAudioOn = false;
+    closeP2PNetwork();
+    $('#roomView').classList.add('hidden');
+    $('#roomView').classList.remove('flex');
+    $('#lobbyView').classList.remove('hidden');
+    syncLocalMediaUI();
+  }
+
+  function switchTab(tabName) {
+    playSfx('click');
+    $$('.tab-panel').forEach(p => p.classList.add('hidden'));
+    const target = $(`#tab-${tabName}`);
+    if (target) target.classList.remove('hidden');
+
+    $$('.os-tab').forEach(btn => {
+      const active = btn.dataset.tab === tabName;
+      btn.className = active
+        ? 'os-tab btn-tac font-mono-tech text-[11px] sm:text-xs font-bold py-2.5 px-2 rounded-xl bg-emerald-500/15 border border-[#22ff88]/50 text-[#22ff88]'
+        : 'os-tab btn-tac font-mono-tech text-[11px] sm:text-xs font-bold py-2.5 px-2 rounded-xl bg-[#0d131a] border border-slate-800 text-slate-400 hover:text-slate-200';
+    });
+  }
+
+  /* --------------------------------------------------------------------------
+     13. EVENT WIRING & BOOTSTRAP
+     -------------------------------------------------------------------------- */
+  function wireEvents() {
+    // Initialize Lobby Inputs & URL Hash
+    const hashRoom = location.hash ? sanitizeRoom(location.hash.slice(1)) : 'NODE-409B';
+    STATE.roomCode = hashRoom;
+    $('#codenameInput').value = STATE.codename;
+    $('#roomCodeInput').value = STATE.roomCode;
+    $('#lobbyPreviewTag').textContent = STATE.codename;
+
+    $('#codenameInput').addEventListener('input', (e) => {
+      STATE.codename = (e.target.value.trim().toUpperCase() || 'AGENT_KESTREL').slice(0, 20);
+      $('#lobbyPreviewTag').textContent = STATE.codename;
+    });
+
+    $('#randomizeRoomBtn').onclick = () => {
+      playSfx('click');
+      const code = randomRoomCode();
+      $('#roomCodeInput').value = code;
+      STATE.roomCode = code;
+    };
+
+    // Role Selection
+    $$('.role-btn').forEach(btn => {
+      btn.onclick = () => {
+        playSfx('click');
+        STATE.role = btn.dataset.role;
+        $$('.role-btn').forEach(b => {
+          const active = b === btn;
+          b.className = active
+            ? 'role-btn btn-tac text-left p-3 rounded-xl border border-[#22ff88] bg-emerald-500/15 transition'
+            : 'role-btn btn-tac text-left p-3 rounded-xl border border-slate-700 bg-[#070a0d] hover:border-slate-500 transition';
+          b.firstElementChild.className = active
+            ? 'font-mono-tech text-xs font-bold text-[#22ff88]'
+            : 'font-mono-tech text-xs font-bold text-white';
+        });
+      };
+    });
+
+    // Audio Mute Toggles
+    const toggleSfx = () => {
+      STATE.sfxMuted = !STATE.sfxMuted;
+      $('#lobbyAudioBtn').textContent = STATE.sfxMuted ? '🔇 SFX: OFF' : '🔊 SFX: ON';
+      $('#roomAudioBtn').textContent = STATE.sfxMuted ? '🔇' : '🔊';
+      if (STATE.sfxMuted) stopRadioAudio();
+      else updateRadioAudio();
+    };
+    $('#lobbyAudioBtn').onclick = toggleSfx;
+    $('#roomAudioBtn').onclick = toggleSfx;
+
+    // Camera / Mic Toggles
+    $('#lobbyCamToggle').onclick = () => toggleMedia('cam');
+    $('#lobbyMicToggle').onclick = () => toggleMedia('mic');
+    $('#inCallCamBtn').onclick = () => toggleMedia('cam');
+    $('#inCallMicBtn').onclick = () => toggleMedia('mic');
+
+    // Connect / Disconnect
+    $('#lobbyForm').onsubmit = (e) => {
+      e.preventDefault();
+      enterGameRoom();
+    };
+    $('#disconnectBtn').onclick = leaveGameRoom;
+
+    // Top Bar Actions
+    $('#inviteAgentBtn').onclick = () => {
+      playSfx('click');
+      const url = `${location.href.split('#')[0]}#${STATE.roomCode}`;
+      const summons = `[URGENT // POL-NET NODE 09] Case #409-B requires backup analysts. Auto-purge in ${formatMMSS(STATE.purgeSecondsLeft)}. Join encrypted channel ${STATE.roomCode}: ${url}`;
+      copyToClipboard(summons, 'Urgent Summons & Room Link copied!');
+    };
+    $('#dispatchHintBtn').onclick = giveDispatchHint;
+
+    // OS Tabs
+    $$('.os-tab').forEach(btn => {
+      btn.onclick = () => switchTab(btn.dataset.tab);
+    });
+
+    // Phantom Caller Controls
+    $('#triggerPhantomBtn').onclick = () => {
+      if (STATE.phantomActive) endPhantomCaller();
+      else triggerPhantomCaller();
+    };
+    $('#phantomCloserBtn').onclick = () => {
+      playSfx('click');
+      STATE.phantomZoomed = !STATE.phantomZoomed;
+      $('#phantomCloserBtn').textContent = STATE.phantomZoomed ? '🔍 ZOOM OUT' : '🔍 HOLD NOTE CLOSER';
+      $('#phantomSubtitle').textContent = '"Look closely at the note: CAM-04 @ 02:04 and FREQ 104.8 MHz! Boost Night-Vision on the CCTV!"';
+    };
+    $('#phantomMoleBtn').onclick = () => {
+      playSfx('static');
+      $('#phantomSubtitle').textContent = '"I didn\'t see their face—just a Precinct Admin coat! They dropped their keycard by Relay 4 and wiped Terminal B!"';
+    };
+
+    // Mole Sabotage Re-sync
+    $('#resyncTerminalBtn').onclick = () => clearSabotage(false);
+
+    // CCTV Controls (Puzzle 1)
+    $('#cctvTimeSlider').oninput = (e) => {
+      STATE.cctvTime = Number(e.target.value);
+      updateCctvTimeLabel();
+    };
+    $('#cctvContrastSlider').oninput = (e) => {
+      STATE.cctvContrast = Number(e.target.value);
+      $('#cctvContrastVal').textContent = `${STATE.cctvContrast}%`;
+    };
+    $('#cctvZoomBtn').onclick = () => {
+      playSfx('click');
+      STATE.cctvZoom = !STATE.cctvZoom;
+      $('#cctvZoomBtn').textContent = STATE.cctvZoom ? '🔍 ZOOM: 2X' : '🔍 ZOOM: 1X';
+    };
+    $('#cctvPlayBtn').onclick = () => {
+      playSfx('click');
+      STATE.cctvPlaying = !STATE.cctvPlaying;
+      $('#cctvPlayBtn').textContent = STATE.cctvPlaying ? '⏸ PAUSE' : '▶ PLAY';
+    };
+    $('#cctvVerifyForm').onsubmit = (e) => {
+      e.preventDefault();
+      const val = $('#cctvBadgeInput').value.trim().replace(/^#/, '');
+      if (val === '7742') {
+        completePuzzle1(false);
+      } else {
+        playSfx('alert');
+        $('#cctvBadgeInput').classList.add('shake-err');
+        setTimeout(() => $('#cctvBadgeInput').classList.remove('shake-err'), 400);
+        showToast('Invalid Badge ID. Check Garage Cam #04 at 02:04 with Night-Vision boosted.', 'crimson');
+      }
+    };
+
+    // Wiretap Controls (Puzzle 2)
+    $('#freqSlider').oninput = (e) => {
+      STATE.freqTenths = Number(e.target.value);
+      updateWiretapReadout();
+    };
+    $('#freqDownBtn').onclick = () => {
+      playSfx('click');
+      STATE.freqTenths = Math.max(880, STATE.freqTenths - 1);
+      $('#freqSlider').value = STATE.freqTenths;
+      updateWiretapReadout();
+    };
+    $('#freqUpBtn').onclick = () => {
+      playSfx('click');
+      STATE.freqTenths = Math.min(1080, STATE.freqTenths + 1);
+      $('#freqSlider').value = STATE.freqTenths;
+      updateWiretapReadout();
+    };
+    $('#listenRadioBtn').onclick = () => {
+      playSfx('click');
+      STATE.radioAudioOn = !STATE.radioAudioOn;
+      $('#listenRadioBtn').textContent = STATE.radioAudioOn ? '🎧 AUDIO: ON' : '🎧 AUDIO: OFF';
+      updateRadioAudio();
+    };
+    $('#wiretapVerifyForm').onsubmit = (e) => {
+      e.preventDefault();
+      const val = $('#overrideCodeInput').value.trim().toUpperCase().replace(/\s+/g, '-');
+      if (val === 'BLACKOUT-09' || val === 'BLACKOUT09') {
+        completePuzzle2(false);
+      } else {
+        playSfx('alert');
+        $('#overrideCodeInput').classList.add('shake-err');
+        setTimeout(() => $('#overrideCodeInput').classList.remove('shake-err'), 400);
+        showToast('Incorrect override phrase. Lock the 104.8 MHz transmission first.', 'crimson');
+      }
+    };
+
+    // Suspect DB Search & Warrant Submission (Puzzle 3)
+    $('#suspectSearchInput').oninput = (e) => renderRosterAndSuspects(e.target.value);
+
+    $('#warrantForm').onsubmit = (e) => {
+      e.preventDefault();
+      const nameVal = $('#warrantNameInput').value.trim().toLowerCase();
+      const badgeVal = $('#warrantBadgeInput').value.trim().replace(/^#/, '');
+      const overVal = $('#warrantOverrideInput').value.trim().toUpperCase().replace(/\s+/g, '-');
+
+      const nameOk = nameVal.includes('hale');
+      const badgeOk = badgeVal === '7742';
+      const overOk = overVal === 'BLACKOUT-09' || overVal === 'BLACKOUT09';
+
+      if (nameOk && badgeOk && overOk) {
+        $('#warrantFeedback').textContent = '';
+        completePuzzle3(false);
+      } else {
+        playSfx('alert');
+        $('#warrantForm').classList.add('shake-err');
+        setTimeout(() => $('#warrantForm').classList.remove('shake-err'), 400);
+        const errs = [];
+        if (!nameOk) errs.push('Suspect Name');
+        if (!badgeOk) errs.push('Badge ID');
+        if (!overOk) errs.push('Override Code');
+        $('#warrantFeedback').textContent = `MISMATCH: ${errs.join(', ')}`;
+        showToast(`Warrant rejected — check: ${errs.join(', ')}`, 'crimson');
+      }
+    };
+
+    // Comms Chat
+    $('#commsForm').onsubmit = (e) => {
+      e.preventDefault();
+      const text = $('#commsInput').value.trim();
+      if (!text) return;
+      $('#commsInput').value = '';
+      playSfx('click');
+      addCommsMessage(STATE.codename, text, 'me');
+      emitSyncedEvent('chat', { text });
+    };
+
+    // Victory Modal Actions
+    $('#downloadDossierBtn').onclick = () => {
+      playSfx('click');
+      const link = document.createElement('a');
+      link.download = `POL-NET-CASE-409B-CLEARANCE.png`;
+      link.href = $('#dossierBadgeCanvas').toDataURL('image/png');
+      link.click();
+      showToast('Clearance Dossier PNG downloaded!', 'green');
+    };
+
+    $('#copySocialPostBtn').onclick = () => {
+      playSfx('click');
+      const post = `POL-NET // CLEARANCE GRANTED. Case #409-B closed in ${STATE.solvedTimeStr || '04:12'}. Subject [████████] neutralized. Do not discuss on unencrypted channels.`;
+      copyToClipboard(post, 'Secretive social post copied to clipboard!');
+    };
+
+    $('#closeVictoryBtn').onclick = () => {
+      playSfx('click');
+      $('#victoryModal').classList.add('hidden');
+    };
+  }
+
+  // Boot
+  wireEvents();
+  startAnimationLoop();
+})();
+</script>
+</body>
+</html>
