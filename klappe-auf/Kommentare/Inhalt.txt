@@ -1,0 +1,180 @@
+miss1.mp3	Spieler eins! Du hast gedrückt, als wüsstest du was. Ich bin voll drauf reingefallen.
+miss2.mp3	Spieler zwei! Du warst so nah dran. Also, mit dem Finger an der richtigen Taste.
+miss3.mp3	Spieler drei! Das war die falsche Antwort auf jeden Fall mit der richtigen Begeisterung.
+miss4.mp3	Spieler vier! Das Publikum möchte wissen, ob du das auch rückwärts kannst.
+oops1.mp3	Nummer eins, ich sehe, du sparst dir die richtigen Antworten fürs Finale auf.
+oops2.mp3	Nummer zwei, das Geld ist nicht weg. Es wohnt jetzt bei mir.
+oops3.mp3	Nummer drei, wir haben die Wiederholung gelöscht. War ein Freundschaftsdienst.
+oops4.mp3	Nummer vier, selbst dein Buzzer tut gerade so, als kennt er dich nicht.
+win1.mp3	Spieler eins, Volltreffer! Lass den anderen wenigstens noch die Kekse.
+win2.mp3	Spieler zwei, das stimmt! Ich nehme alles zurück, was ich vor der Sendung gesagt habe.
+win3.mp3	Spieler drei, richtig! Du darfst ab sofort den Taschenrechner duzen.
+win4.mp3	Spieler vier, sauber! Die anderen drei gucken gerade sehr interessiert auf ihre Schuhe.
+lead1.mp3	Nummer eins ist jetzt tatsächlich Nummer eins. Endlich stimmt hier mal die Beschriftung.
+lead2.mp3	Nummer zwei übernimmt die Führung! Ich hoffe, du weißt, wo es langgeht.
+lead3.mp3	Nummer drei zieht vorbei! Habt ihr das gesehen? Ohne zu blinken!
+lead4.mp3	Vorfahrt für Nummer vier! Du bist vorn. Jetzt bloß nicht in den Rückspiegel gucken.
+fastbad.mp3	Der Finger war schon fertig, da hat das Gehirn noch nach einem Parkplatz gesucht.
+fastbad2.mp3	Ich war noch mitten im Satz! Und du schon mitten im Minusgeschäft.
+fastgood.mp3	Ich war noch gar nicht fertig! Hast du heimlich meine Karten gelesen?
+fastgood2.mp3	Richtig! Ich spreche ab jetzt schneller. Aus reinem Selbstschutz.
+late.mp3	Das war knapp! Die letzte Sekunde hatte schon ihre Jacke an.
+latebad.mp3	So lange überlegt, und dann gewinnt doch der falsche Gedanke.
+streak2.mp3	Zwei richtige hintereinander. Soll ich die anderen kurz zum Aufwärmen schicken?
+streak3.mp3	Drei am Stück! Ich kontrolliere jetzt mal den Knopf in deinem Ohr.
+streak4.mp3	Schon wieder richtig! Können wir bitte eine Frage über deine Schwächen bekommen?
+miss2x.mp3	Zweimal hintereinander daneben. Beim nächsten Mal erst drücken und dann hoffen. Ach, machst du schon?
+miss3x.mp3	Drei Fehlversuche! Wir tauschen jetzt mal den Stuhl. An dir kann es ja nicht liegen.
+debt.mp3	Oh, ein Minuszeichen! Dein Konto macht jetzt einen Handstand.
+debt2.mp3	Unter null! Wenn dein Konto ein See wäre, könnten wir jetzt Schlittschuh laufen.
+recovery.mp3	Zurück aus dem Minus! Die Bank hat gerade erleichtert aufgelegt.
+comeback.mp3	Na bitte! Du kannst es ja doch. Und ich hatte die Trostschokolade schon ausgepackt.
+steal.mp3	Abgestaubt! Einer macht die ganze Vorarbeit und du gehst mit dem Geld nach Hause.
+steal2.mp3	Danke für die falsche Antwort von eben. Jetzt war die Auswahl gleich viel gemütlicher.
+stealbad.mp3	Da hat jemand extra eine falsche Antwort für dich aussortiert. Und du findest noch eine!
+passwin.mp3	Autsch! Die Frage weitergeschoben und die Rechnung zurückbekommen.
+passbad.mp3	Fies, aber wirksam. Wer die Frage weitergeschoben hat, grinst gerade bis zu den Ohren.
+solo.mp3	Sogar mit zwei Antworten weniger daneben. Sollen wir nächstes Mal eine stehen lassen?
+solowin.mp3	Der Joker hat sich gelohnt. Zwei Antworten raus, Geld rein!
+silence.mp3	Hallo? Wenn ihr mich hört, blinzelt zweimal. Ach so, wir sind ja im Radio.
+silence2.mp3	Keiner? Gut. Dann kriegt der Zimmerfarn den Punkt. Der hat wenigstens gewackelt.
+timeout.mp3	Erst buzzern und dann schweigen. Spannendes Konzept. Hat mich leider nicht überzeugt.
+bankrupt.mp3	Das Konto war schon im Keller. Jetzt hat es eine Schaufel bestellt.
+allbad.mp3	Alle daneben! Das ist das erste Mal heute, dass ihr euch einig seid.
+exact.mp3	Auf den Punkt genau! Wer hat dir denn die Lösung hinten auf die Hand geschrieben?
+tie.mp3	Gleich nah dran! Ihr teilt euch den Ruhm. Das Geld gibt's für beide komplett.
+clone.mp3	Ihr habt alle dieselbe Zahl getippt. Das ist entweder Telepathie oder ein sehr kleiner Bildschirm.
+far.mp3	Respekt! Zwischen deinem Tipp und der Lösung könnte man einen Flughafen bauen.
+near.mp3	Um eins daneben! Wenn du jetzt ganz leise bist, hörst du die richtige Zahl nebenan atmen.
+lucky.mp3	Gut geschätzt! Hast du das ausgerechnet oder hat dein Bauch Abitur?
+low.mp3	Zu tief gestapelt! Das nächste Mal noch eine ordentliche Schippe drauf.
+high.mp3	Ein bisschen hoch gegriffen. Du darfst die Leiter wieder wegstellen.
+wordyes.mp3	Richtig! Dein Gehirn kann offenbar auch mit Knoten in den Ohren arbeiten.
+wordno.mp3	Ein wunderschöner Satz. Den heben wir auf, falls wir mal eine ganz andere Frage stellen.
+finalyes.mp3	Passt! Zwei Riesen!
+finalno.mp3	Knapp verpasst!
+finalyes2.mp3	Sauber! Eingetütet!
+finalno2.mp3	Nix wie weg!
+finalall.mp3	Alle raus!
+finaltie.mp3	Gleichstand! Ihr teilt euch den Pokal. Wer von euch hat eine Säge?
+finalflip.mp3	Im Finale noch vorbeigezogen! Das ist der Grund, warum hier niemand vorzeitig aufs Klo geht.
+finalminus.mp3	Gewonnen und trotzdem im Minus. Das schafft sonst nur mein Fußballverein.
+finalperfect.mp3	Sieben Treffer im Finale! Langsam mache ich mir Sorgen um meinen Job.
+winner1.mp3	Applaus für Nummer eins! Das Preisgeld wird in handlichen Pixeln ausgezahlt.
+winner2.mp3	Nummer zwei gewinnt! Jetzt darfst du den anderen erklären, dass es natürlich nur ein Spiel war.
+winner3.mp3	Nummer drei holt den Sieg! Bitte einmal für das imaginäre Siegerfoto lächeln.
+winner4.mp3	Nummer vier gewinnt! Und ihr wolltet schon ohne den vierten Platz anfangen.
+solofinish.mp3	Und das ist dein Kontostand! Bitte nicht alles auf einmal in der Süßigkeitenabteilung ausgeben.
+idle1.mp3	Soll ich euch kurz allein lassen?
+idle2.mp3	Ich hör die Zahnräder. Eins quietscht.
+idle3.mp3	Psst! Die richtige Antwort ist noch da.
+idle4.mp3	Wenn du's weißt, drück. Wenn nicht, überrasch mich!
+idle5.mp3	Ich hab Zeit. Die Uhr nicht.
+idle6.mp3	Ich kann den Buzzer auch näher ranschieben.
+idle7.mp3	Alle noch da? Einmal kurz mit den Ohren wackeln!
+idle8.mp3	In der Zeit hätte ich das sogar nachschlagen können.
+idle9.mp3	Der erste Gedanke war gar nicht so schlecht. Vielleicht.
+idle10.mp3	Ich tu mal so, als würde ich nicht hingucken.
+idle11.mp3	Das ist die längste Denkpause seit meinem Mathe-Abi.
+idle12.mp3	Mein Kaffee kriegt schon eine Haut.
+tipwait1.mp3	Eine Zahl reicht. Die Herleitung schenk ich dir.
+tipwait2.mp3	Frag den Bauch. Der Kopf hat heute frei.
+tipwait3.mp3	Die anderen gucken doch hoffentlich weg?
+tipwait4.mp3	Wir schätzen hier. Das darf ruhig schiefgehen!
+catwait1.mp3	Nimm die teure. Ist ja nur Spielgeld!
+catwait2.mp3	Links, Mitte, rechts. Oder soll ich würfeln?
+catwait3.mp3	Die Kategorien werden auch nicht hübscher, wenn du wartest.
+catwait4.mp3	Such dir eine aus, sonst nehm ich gleich die erste!
+buzz1.mp3	Nummer eins, du bist dran!
+buzz2.mp3	Nummer zwei, jetzt gilt's!
+buzz3.mp3	Nummer drei, raus damit!
+buzz4.mp3	Nummer vier, die Bühne gehört dir!
+pick1.mp3	Nummer eins, was darf's sein?
+pick2.mp3	Nummer zwei, du suchst aus!
+pick3.mp3	Nummer drei, du hast die Wahl!
+pick4.mp3	Nummer vier, such uns was Schönes aus!
+wait1.mp3	Nummer eins? Der Buzzer ist gleich da unten.
+wait2.mp3	Nummer zwei, denkst du noch oder lädst du schon?
+wait3.mp3	Nummer drei? Ein kleines Lebenszeichen wär nett.
+wait4.mp3	Nummer vier, die Uhr kann dich sehen!
+yesA.mp3	Na klar! So schnell hab ich noch nie Geld verloren.
+yesB.mp3	Richtig. Und jetzt einfach so tun, als wäre das Absicht gewesen.
+yesC.mp3	Da klingelt die Kasse! Hach, wie schön. Und wie teuer.
+yesD.mp3	Punktlandung! Selbst die Jury hat kurz das Handy weggelegt.
+yesE.mp3	Absolut richtig! Ab jetzt frag ich dich, wenn ich nicht weiterweiß.
+yesF.mp3	Treffer! Das war entweder Wissen oder ein extrem gut erzogener Zeigefinger.
+noA.mp3	Falsch! Aber du hast es so schön gesagt, ich hätte fast mitgemacht.
+noB.mp3	Oh, die Antwort mag ich! Stimmt kein bisschen. Aber ich mag sie.
+noC.mp3	Das war mutig. Das Wort, das wir gesucht haben, war allerdings richtig.
+noD.mp3	Die Lösung stand direkt daneben. Sie hat sogar gewinkt.
+noE.mp3	Nein! Der Buzzer möchte bitte anonym bleiben.
+noF.mp3	Falsche Taste! Ich schreib auf, es war ein technischer Defekt.
+noG.mp3	So. Das schneiden wir raus. Wie bitte? Wir sind live?
+noH.mp3	Leider daneben. Aber die Haltung beim Drücken? Zehn von zehn!
+pass.mp3	Wem schiebst du die Frage unter? Such dir jemanden aus!
+half.mp3	Und zack, zwei falsche Antworten sind weg. Jetzt du!
+gameMulti.mp3	Erst buzzern, dann mit eins bis vier antworten. Richtig bringt Euros, falsch kostet sie. Mit X schiebst du einmal die Frage weiter!
+gameSolo.mp3	Drück eins bis vier oder tipp die Antwort an. Richtig gibt Geld, falsch wird teuer. Mit X streichst du einmal zwei falsche Antworten.
+introA.mp3	Willkommen bei Klappe auf! Ich bin Ralle. Wir spielen um Euro, Ehre und den letzten Keks.
+introB.mp3	Licht an, Bauch rein, Klappe auf! Hier ist Ralle. Ich hoffe, ihr habt die Gehirne aufgeladen.
+introC.mp3	Hallo, hier ist Ralle! Der einzige Quizmaster mit Rückgaberecht. Also, auf die Tasten, fertig, los!
+ad1.mp3	Diese Sendung wird präsentiert von Singlekäse. Jetzt mit wiederverschließbarer Packung. Wen machen Sie eigentlich was vor?
+ad2.mp3	Neu! Der Familienkalender für Menschen ohne Kinder. Zwölf Fotos von ausgeschlafenen Leuten.
+ad3.mp3	Bestellen Sie jetzt den lautlosen Laubbläser. Ein Rechen.
+extraFinal.mp3	Sieben Paare. Ein Treffer bringt zweitausend Euro. Wer danebenhaut, verliert tausend und muss bis zum nächsten Paar warten.
+wordHelp.mp3	Drück deinen Buzzer und tipp die Lösung ein. Je länger du wartest, desto weniger Geld gibt's.
+timeout2.mp3	Oh, zu spät. Die Antwort bitte per Post an gestern schicken.
+timeout3.mp3	Die Uhr hat gewonnen. Und die hatte noch nicht mal einen Buzzer.
+steal3.mp3	Das nennt man Resteverwertung. Und es wird erstaunlich gut bezahlt!
+steal4.mp3	Einmal kurz nicht aufgepasst und schon ist die Kohle beim Nachbarn!
+estimateYes.mp3	So schätzt man also, wenn man heimlich rechnen kann.
+estimateYes2.mp3	Das lassen wir gelten! Deine innere Waage ist frisch geeicht.
+estimateNo.mp3	Das war ein weiter Weg zur richtigen Zahl. Wir schicken ein Taxi.
+paire0.mp3	Jetzt geht es um Hund.
+paire1.mp3	Euer Wort ist Spinne.
+paire2.mp3	Was passt zu Apfel?
+paire3.mp3	Wir suchen etwas zu Schneemann.
+paire4.mp3	Jetzt geht es um Fußball.
+paire5.mp3	Euer Wort ist Banane.
+paire6.mp3	Was passt zu Einhorn?
+paire7.mp3	Wir suchen etwas zu Frosch.
+paire8.mp3	Jetzt geht es um Schule.
+paire9.mp3	Euer Wort ist Feuerwehr.
+paire10.mp3	Was passt zu Schlüssel?
+paire11.mp3	Wir suchen etwas zu Pferd.
+paire12.mp3	Jetzt geht es um Zebra.
+paire13.mp3	Euer Wort ist Piraten.
+paire14.mp3	Was passt zu Pinguin?
+paire15.mp3	Wir suchen etwas zu Flugzeug.
+paire16.mp3	Jetzt geht es um Elefant.
+paire17.mp3	Euer Wort ist Regen.
+paire18.mp3	Was passt zu Prinzessin?
+paire19.mp3	Wir suchen etwas zu Schmetterling.
+paire20.mp3	Jetzt geht es um Winter.
+paire21.mp3	Euer Wort ist Bäcker.
+paire22.mp3	Was passt zu Schiff?
+paire23.mp3	Wir suchen etwas zu Zähne.
+pairh0.mp3	Jetzt geht es um Berlin.
+pairh1.mp3	Euer Wort ist Mozart.
+pairh2.mp3	Was passt zu Biene?
+pairh3.mp3	Wir suchen etwas zu Portugal.
+pairh4.mp3	Jetzt geht es um Hamlet.
+pairh5.mp3	Euer Wort ist Zeus.
+pairh6.mp3	Was passt zu Pac-Man?
+pairh7.mp3	Wir suchen etwas zu Bonn.
+pairh8.mp3	Jetzt geht es um Goethe.
+pairh9.mp3	Euer Wort ist Gold.
+pairh10.mp3	Was passt zu Känguru?
+pairh11.mp3	Wir suchen etwas zu Paris.
+pairh12.mp3	Jetzt geht es um Schach.
+pairh13.mp3	Euer Wort ist Finnland.
+pairh14.mp3	Was passt zu Tennis?
+pairh15.mp3	Wir suchen etwas zu Wien.
+pairh16.mp3	Jetzt geht es um Kaffee.
+pairh17.mp3	Euer Wort ist Frankreich.
+pairh18.mp3	Was passt zu Beethoven?
+pairh19.mp3	Wir suchen etwas zu Kuh.
+pairh20.mp3	Jetzt geht es um Neptun.
+pairh21.mp3	Euer Wort ist Mond.
+pairh22.mp3	Was passt zu Pisa?
+pairh23.mp3	Wir suchen etwas zu Dracula.

@@ -20,7 +20,7 @@ Familie-19.mp3	Wer hat als erwachsenes Tier genau sechs Beine? Spinne, Schnecke,
 Familie-20.mp3	Welches Tier ist das größte heute lebende Tier der Erde? Blauwal, Elefant, Meerschweinchen oder Giraffe?
 Familie-21.mp3	Welcher Stern ist der Erde am nächsten? Polarstern, Mond, Seestern oder Die Sonne?
 Familie-22.mp3	Welches Tier hat schwarze Haut unter fast weiß aussehendem Fell? Zebra, Eisbär, Flamingo oder Krokodil?
-Familie-23.mp3	Wie viele Sekunden dauert eine Viertelstunde? 900, 150, 15 oder 60?
+Familie-23.mp3	Wie viele Sekunden dauert eine Viertelstunde? Neunhundert, hundertfünfzig, fünfzehn oder sechzig?
 Familie-24.mp3	Welche Pizza bringt bei gleicher Dicke mehr Essen als zwei Pizzen mit je 20 Zentimetern Durchmesser? Eine mit 25 Zentimetern, Eine mit 20 Zentimetern, Eine mit 15 Zentimetern oder Eine mit 30 Zentimetern?
 Familie-25.mp3	Welche Ziffer wird auf einem normalen Taschenrechnerdisplay auf den Kopf gedreht zur Neun? 3, 0, 6 oder 8?
 Familie-26.mp3	Zehn Kinder sitzen im Bus. Drei steigen aus und fünf ein. Wie viele Kinder sitzen danach drin, wenn sich alle hinsetzen? 12, 18, 8 oder 13?
@@ -34,30 +34,30 @@ Familie-33.mp3	Welches Wort liest sich von hinten genauso wie von vorn? Schule, 
 Familie-34.mp3	Welche Zahl fehlt in der Reihe zwei, vier, acht, sechzehn, wenn immer verdoppelt wird? 32, 18, 64 oder 24?
 Familie-35.mp3	Wo kann ein Hund kleine Schweißabdrücke hinterlassen, wenn er über Fliesen läuft? Am Schwanzende, An den Pfotenballen, Auf den Zähnen oder An den Ohrspitzen?
 Familie-36.mp3	Welcher Zahn wächst mit etwa sechs Jahren oft hinter den letzten Milchzähnen? Ein Zahnrad, Ein Stoßzahn, Ein Reißverschluss oder Der erste bleibende große Backenzahn?
-Knifflig-01.mp3	Goethe meldet sich bei Tinder an. Welchen Beziehungsstatus müsste Faust nach dem Deal mit Mephisto ankreuzen?
-Knifflig-02.mp3	Ein Oktopus lässt sich auf die Brust tätowieren. Wie viele anatomisch korrekte Herzen muss er für Mama bestellen?
-Knifflig-03.mp3	Saturn bestellt bei einem schwedischen Möbelhaus einen Beistelltisch für jeden seiner Ringe. Woraus besteht der Großteil der Kundschaft?
-Knifflig-04.mp3	Gregor Samsa wacht als Ungeziefer auf. Was beunruhigt diesen Vorbilddeutschen gleich zu Beginn von Kafkas Verwandlung?
-Knifflig-05.mp3	Cäsar bestellt im Imbiss Veni, vidi, vici. Was hat er laut eigener Aussage unmittelbar vor dem Sieg gemacht?
-Knifflig-06.mp3	Die Erde soll Überstunden abbauen. Auf welchem Planeten dauert eine einzige Drehung um die eigene Achse länger als ein ganzes Jahr dort?
-Knifflig-07.mp3	Van Gogh bestellt Essen passend zu seinem Bild Die Kartoffelesser. Was liegt auf dem Tisch, wenn der Lieferdienst auch das Getränk im Bild richtig deutet?
-Knifflig-08.mp3	Verkaufe fast neuen Sisyphos. Macht alles im Haushalt, was ... Wie endet die ehrliche Anzeige?
-Knifflig-09.mp3	Der Papst frittiert ein Schnitzel auf dem Gipfel des Everest. Was passiert dort im offenen Topf mit dem Nudelwasser nebenan?
-Knifflig-10.mp3	Die Eurobanknoten gründen eine WG. Welches Motiv wohnt bei der Europa-Serie auf der Rückseite aller sechs Scheine?
-Knifflig-11.mp3	Ein Supermarkt muss vor dem botanischen Familiengericht zugeben, welche Frucht eine echte Beere ist. Wer darf Papa zur Beere sagen?
-Knifflig-12.mp3	Sie schreien unter der Dusche so hoch, dass nur noch der Hund reagiert. Welche Größe haben Sie beim Ton erhöht?
-Knifflig-13.mp3	Die Mona Lisa will endlich mal auf die Rückseite ihres Porträts schreiben, was sie wirklich denkt. Worauf kritzelt sie?
-Knifflig-14.mp3	Welcher Kollege müsste in Mozarts Zauberflöte beim Finanzamt Einnahmen aus gewerblichem Vogelfang angeben?
-Knifflig-15.mp3	Archimedes steigt mit einer randvollen Badewanne in den Aufzug und setzt sich hinein. Wie viel Wasser schwappt beim Hinsetzen über?
-Knifflig-16.mp3	Die Bremer Stadtmusikanten machen ein Gruppenfoto in ihrer berühmten Formation. Wer hat den Hintern der Katze direkt im Nacken?
-Knifflig-17.mp3	Ein Brauer liest die bayerische Vorschrift von 1516 wörtlich. Welche heutige Bierzutat sucht er in der damaligen Zutatenliste vergeblich?
-Knifflig-18.mp3	Ein Kuckuck lässt seine Kinder von Fremden aufziehen. Unter welcher Bezeichnung rechnet er das bei der Natur ab?
-Knifflig-19.mp3	Pythagoras bestellt eine rechtwinklige Pizza. Die kurzen Seiten messen 30 und 40 Zentimeter. Wie lang ist der Rand gegenüber dem rechten Winkel?
-Knifflig-20.mp3	Welches Organ würde bei einer Wohnungsbesichtigung mit Produziere Galle, lagere sie aber größtenteils bei der Nachbarin angeben?
-Knifflig-21.mp3	Ein Krankenwagen rast mit gleichbleibender Sirene an Ihnen vorbei. Warum klingt der Ton beim Wegfahren plötzlich tiefer?
-Knifflig-22.mp3	Schiller lädt zum Essen. Bei welchem seiner Stücke wäre die Rechnung für zwei Äpfel und einen neuen Kinderhut besonders verdächtig?
-Knifflig-23.mp3	Ihr Drucker schickt eine Vermisstenanzeige. Welche Farbe fehlt, wenn von CMYK nur noch CMK übrig ist?
-Knifflig-24.mp3	Welcher Komponist hätte für seinen Ring des Nibelungen gleich vier Abende in der örtlichen Mehrzweckhalle buchen müssen?
+Knifflig-01.mp3	Goethe meldet sich bei Tinder an. Welchen Beziehungsstatus müsste Faust nach dem Deal mit Mephisto ankreuzen? Unbefleckt empfangen, In einer offenen Ehe mit Schiller, Verheiratet mit Gretchen oder Vergeben, sobald ich richtig glücklich bin?
+Knifflig-02.mp3	Ein Oktopus lässt sich auf die Brust tätowieren. Wie viele anatomisch korrekte Herzen muss er für Mama bestellen? Drei, Eins, Keins oder Acht?
+Knifflig-03.mp3	Saturn bestellt bei einem schwedischen Möbelhaus einen Beistelltisch für jeden seiner Ringe. Woraus besteht der Großteil der Kundschaft? Lava, Wassereis, Gas oder Gold?
+Knifflig-04.mp3	Gregor Samsa wacht als Ungeziefer auf. Was beunruhigt diesen Vorbilddeutschen gleich zu Beginn von Kafkas Verwandlung? Er hat den Zug verschlafen, Seine Frau will die Scheidung, Die Kaution ist weg oder Er hat den TÜV vergessen?
+Knifflig-05.mp3	Cäsar bestellt im Imbiss Veni, vidi, vici. Was hat er laut eigener Aussage unmittelbar vor dem Sieg gemacht? Gesehen, Gekommen, Bezahlt oder Gegessen?
+Knifflig-06.mp3	Die Erde soll Überstunden abbauen. Auf welchem Planeten dauert eine einzige Drehung um die eigene Achse länger als ein ganzes Jahr dort? Mars, Jupiter, Merkur oder Venus?
+Knifflig-07.mp3	Van Gogh bestellt Essen passend zu seinem Bild Die Kartoffelesser. Was liegt auf dem Tisch, wenn der Lieferdienst auch das Getränk im Bild richtig deutet? Kakao, Rotwein, Absinth oder Kaffee?
+Knifflig-08.mp3	Verkaufe fast neuen Sisyphos. Macht alles im Haushalt, was ... Wie endet die ehrliche Anzeige? … mit einem Blick versteinert werden soll, … zu nah an der Sonne trocknet, … immer wieder von vorn losgeht oder … in ein Holzpferd passt?
+Knifflig-09.mp3	Der Papst frittiert ein Schnitzel auf dem Gipfel des Everest. Was passiert dort im offenen Topf mit dem Nudelwasser nebenan? Es kocht unter 100 °C, Es kann dort gar nicht kochen, Es kocht genau bei 100 °C oder Es kocht erst über 100 °C?
+Knifflig-10.mp3	Die Eurobanknoten gründen eine WG. Welches Motiv wohnt bei der Europa-Serie auf der Rückseite aller sechs Scheine? Brücken, Europas schönste Kreisverkehre, Rathäuser oder Berühmte Europäer?
+Knifflig-11.mp3	Ein Supermarkt muss vor dem botanischen Familiengericht zugeben, welche Frucht eine echte Beere ist. Wer darf Papa zur Beere sagen? Erdbeere, Himbeere, Brombeere oder Banane?
+Knifflig-12.mp3	Sie schreien unter der Dusche so hoch, dass nur noch der Hund reagiert. Welche Größe haben Sie beim Ton erhöht? Schallgeschwindigkeit, Lautstärke, Frequenz oder Wellenlänge?
+Knifflig-13.mp3	Die Mona Lisa will endlich mal auf die Rückseite ihres Porträts schreiben, was sie wirklich denkt. Worauf kritzelt sie? Papyrus, Pappelholz, Marmor oder Leinwand?
+Knifflig-14.mp3	Welcher Kollege müsste in Mozarts Zauberflöte beim Finanzamt Einnahmen aus gewerblichem Vogelfang angeben? Sarastro, Figaro, Tamino oder Papageno?
+Knifflig-15.mp3	Archimedes steigt mit einer randvollen Badewanne in den Aufzug und setzt sich hinein. Wie viel Wasser schwappt beim Hinsetzen über? Das Volumen seines eingetauchten Körpers, So viele Liter, wie er Kilo wiegt, immer, Nichts, solange er die Luft anhält oder Die Hälfte der Wanne?
+Knifflig-16.mp3	Die Bremer Stadtmusikanten machen ein Gruppenfoto in ihrer berühmten Formation. Wer hat den Hintern der Katze direkt im Nacken? Der Hund, Die Katze selbst, Der Esel oder Der Hahn?
+Knifflig-17.mp3	Ein Brauer liest die bayerische Vorschrift von 1516 wörtlich. Welche heutige Bierzutat sucht er in der damaligen Zutatenliste vergeblich? Hefe, Wasser, Hopfen oder Gerste?
+Knifflig-18.mp3	Ein Kuckuck lässt seine Kinder von Fremden aufziehen. Unter welcher Bezeichnung rechnet er das bei der Natur ab? Nestflucht, Symbiose, Brutparasitismus oder Wechselmodell?
+Knifflig-19.mp3	Pythagoras bestellt eine rechtwinklige Pizza. Die kurzen Seiten messen 30 und 40 Zentimeter. Wie lang ist der Rand gegenüber dem rechten Winkel? 70 cm, 50 cm, 120 cm oder 35 cm?
+Knifflig-20.mp3	Welches Organ würde bei einer Wohnungsbesichtigung mit Produziere Galle, lagere sie aber größtenteils bei der Nachbarin angeben? Gallenblase, Milz, Leber oder Bauchspeicheldrüse?
+Knifflig-21.mp3	Ein Krankenwagen rast mit gleichbleibender Sirene an Ihnen vorbei. Warum klingt der Ton beim Wegfahren plötzlich tiefer? Placebo-Effekt, Streisand-Effekt, Doppler-Effekt oder Butterfly-Effekt?
+Knifflig-22.mp3	Schiller lädt zum Essen. Bei welchem seiner Stücke wäre die Rechnung für zwei Äpfel und einen neuen Kinderhut besonders verdächtig? Kabale und Liebe, Don Karlos, Wilhelm Tell oder Die Räuber?
+Knifflig-23.mp3	Ihr Drucker schickt eine Vermisstenanzeige. Welche Farbe fehlt, wenn von CMYK nur noch CMK übrig ist? Magenta, Schwarz, Cyan oder Gelb?
+Knifflig-24.mp3	Welcher Komponist hätte für seinen Ring des Nibelungen gleich vier Abende in der örtlichen Mehrzweckhalle buchen müssen? Ist es Johann Sebastian Bach, Richard Wagner, Antonio Vivaldi oder Ludwig van Beethoven?
 Schaetzen-01.mp3	Wie viele Augen zeigen alle sechs Seiten eines normalen Spielwürfels zusammen?
 Schaetzen-02.mp3	Wie viele schwarze Tasten hat ein normales Klavier mit 88 Tasten?
 Schaetzen-03.mp3	Wie viele Minuten hat ein ganzer Tag?
@@ -123,18 +123,18 @@ Familie-57.mp3	Wer hat seine Ohren an den Vorderbeinen? Ein Kaninchen, Eine Maus
 Familie-58.mp3	Welche Farbe hat die Haut einer reifen Banane meistens vor den braunen Flecken? Pink, Gelb, Blau oder Lila?
 Familie-59.mp3	Was ist eine Sternschnuppe, die du nachts über den Himmel flitzen siehst? Eine Leuchtspur, Eine Rakete zum Mond, Ein Glühwürmchen oder Ein fallender Stern?
 Familie-60.mp3	Welches Tier frisst am liebsten Bambus und sieht aus wie ein Teddy im Smoking? Braunbär, Großer Panda, Eisbär oder Koala?
-Knifflig-25.mp3	Ein Vampir will bei Vollmond mit seinem Spiegelbild streiten. Welches Licht schickt der Mond überhaupt zur Erde?
-Knifflig-26.mp3	Welcher berühmte Physiker müsste im Fundbüro nach der Katze fragen, die in seinem Gedankenexperiment zugleich tot und lebendig ist?
-Knifflig-27.mp3	Dein Kühlschrank spielt Oper. Wer schrieb die Musik zu Carmen, bevor die Paprika das große Solo bekam?
-Knifflig-28.mp3	Ein Pirat kauft einen Kompass. In welche Richtung zeigt dessen markiertes Ende ungefähr, wenn niemand einen Magneten daneben hält?
-Knifflig-29.mp3	Welche Stadt hätte man auf einem antiken Pizzakarton als Lieferadresse für das Kolosseum angegeben?
-Knifflig-30.mp3	Ein Chamäleon bewirbt sich als Kameramann. Was können seine beiden Augen besonders gut?
-Knifflig-31.mp3	Ein Fußballer liest im Mannschaftsbus die Odyssee. Auf welche Insel möchte der Held endlich nach Hause?
-Knifflig-32.mp3	Ein Geist spukt im Orchestergraben. Welches Instrument spielt er, wenn er zwei Schlägel auf große gespannte Felle haut?
-Knifflig-33.mp3	Welcher Künstler hätte beim Malen der Decke der Sixtinischen Kapelle eine richtig gute Nackenmassage gebrauchen können?
-Knifflig-34.mp3	Im Museum hängt ein Bild mit zerfließenden Uhren. Wer hat die Zeit in diesem berühmten Gemälde so weich gekocht?
-Knifflig-35.mp3	Welcher Stoff macht die Blätter im Sommer grün und betreibt damit praktisch ein Solarkraftwerk?
-Knifflig-36.mp3	Die Märchenfiguren gehen zur Paarberatung. Wer musste im Original der Brüder Grimm erst gegen die Wand fliegen, um wieder ein Prinz zu werden?
+Knifflig-25.mp3	Ein Vampir will bei Vollmond mit seinem Spiegelbild streiten. Welches Licht schickt der Mond überhaupt zur Erde? Ist es UV-Licht aus der Gruft, Licht von der Erde allein, reflektiertes Sonnenlicht oder eigenes Feuer?
+Knifflig-26.mp3	Welcher berühmte Physiker müsste im Fundbüro nach der Katze fragen, die in seinem Gedankenexperiment zugleich tot und lebendig ist? Ist es Albert Einstein, Isaac Newton, Erwin Schrödinger oder Marie Curie?
+Knifflig-27.mp3	Dein Kühlschrank spielt Oper. Wer schrieb die Musik zu Carmen, bevor die Paprika das große Solo bekam? Ist es Richard Wagner, Georges Bizet, Franz Schubert oder Giuseppe Verdi?
+Knifflig-28.mp3	Ein Pirat kauft einen Kompass. In welche Richtung zeigt dessen markiertes Ende ungefähr, wenn niemand einen Magneten daneben hält? Ist es Westen, Norden, Zum Gold oder Süden?
+Knifflig-29.mp3	Welche Stadt hätte man auf einem antiken Pizzakarton als Lieferadresse für das Kolosseum angegeben? Ist es Rom, Venedig, Athen oder Neapel?
+Knifflig-30.mp3	Ein Chamäleon bewirbt sich als Kameramann. Was können seine beiden Augen besonders gut? Ist es Fotos ausdrucken, Im Dunkeln leuchten, Durch Wände sehen oder Unabhängig voneinander schauen?
+Knifflig-31.mp3	Ein Fußballer liest im Mannschaftsbus die Odyssee. Auf welche Insel möchte der Held endlich nach Hause? Ist es Kreta, Mallorca, Ithaka oder Atlantis?
+Knifflig-32.mp3	Ein Geist spukt im Orchestergraben. Welches Instrument spielt er, wenn er zwei Schlägel auf große gespannte Felle haut? Ist es die Oboe, Pauken, Cello oder Harfe?
+Knifflig-33.mp3	Welcher Künstler hätte beim Malen der Decke der Sixtinischen Kapelle eine richtig gute Nackenmassage gebrauchen können? Ist es Claude Monet, Leonardo da Vinci, Michelangelo oder Pablo Picasso?
+Knifflig-34.mp3	Im Museum hängt ein Bild mit zerfließenden Uhren. Wer hat die Zeit in diesem berühmten Gemälde so weich gekocht? Ist es Rembrandt, Vincent van Gogh, Salvador Dalí oder Andy Warhol?
+Knifflig-35.mp3	Welcher Stoff macht die Blätter im Sommer grün und betreibt damit praktisch ein Solarkraftwerk? Keratin, Koffein, Hämoglobin oder Chlorophyll?
+Knifflig-36.mp3	Die Märchenfiguren gehen zur Paarberatung. Wer musste im Original der Brüder Grimm erst gegen die Wand fliegen, um wieder ein Prinz zu werden? Der böse Wolf, Der gestiefelte Kater, Der Froschkönig oder Rumpelstilzchen?
 Schaetzen-31.mp3	Wie viele Tasten hat eine normale Computertastatur allein für die Buchstaben A bis Z, ohne Umlaute?
 Schaetzen-32.mp3	Wie viele Punkte sind auf zwei normalen Spielwürfeln zusammen zu sehen, wenn man alle Seiten mitzählt?
 Schaetzen-33.mp3	Wie viele Beine haben genau neun Marienkäfer zusammen?
